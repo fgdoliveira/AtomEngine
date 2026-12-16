@@ -11,99 +11,106 @@ add_library(
     AtomFramework
     STATIC
     Platform/RunLog.cpp
-    Platform/RunLog.h
     Platform/AssetRoots.cpp
-    Platform/AssetRoots.h
     Settings/GameSettings.cpp
-    Settings/GameSettings.h
     Settings/SaveGame.cpp
-    Settings/SaveGame.h
     Settings/SettingsStore.cpp
-    Settings/SettingsStore.h
     Settings/Calibration.cpp
-    Settings/Calibration.h
     Diagnostics/DiagnosticsReport.cpp
-    Diagnostics/DiagnosticsReport.h
     # v0.0.14 (M89): the player UI every app shares.
     UI/UiFonts.cpp
-    UI/UiFonts.h
     UI/UiKit.cpp
-    UI/UiKit.h
     # M90: the title/pause menu and the player's settings screen.
     UI/MenuScreen.cpp
-    UI/MenuScreen.h
     UI/SettingsScreen.cpp
-    UI/SettingsScreen.h
     # v0.0.14 (M85): the world layer, moved from the demo - levels, the
     # world, interaction, environments, characters, the scenario harness.
     Character/Animator.cpp
-    Character/Animator.h
     Character/LabViewer.cpp
-    Character/LabViewer.h
     Character/PlayerController.cpp
-    Character/PlayerController.h
     Character/SpringArm.cpp
-    Character/SpringArm.h
     Environment/EnvironmentController.cpp
     Environment/Atmosphere.cpp
-    Environment/Atmosphere.h
-    Environment/EnvironmentController.h
     Environment/EnvironmentPresets.cpp
-    Environment/EnvironmentPresets.h
     Interaction/ActionExecutor.cpp
-    Interaction/ActionExecutor.h
-    Interaction/Actions.h
     Interaction/InteractionSystem.cpp
-    Interaction/InteractionSystem.h
     Interaction/MessageFeed.cpp
-    Interaction/MessageFeed.h
     Interaction/Sequence.cpp
-    Interaction/Sequence.h
     Level/Environment.cpp
-    Level/Environment.h
-    Level/FileWatcher.h
-    Level/JsonText.h
     Level/Level.cpp
-    Level/Level.h
     Level/LevelData.cpp
-    Level/LevelData.h
     Level/LevelManager.cpp
-    Level/LevelManager.h
-    Level/ModelCache.h
-    Level/ScreenProgram.h
-    Level/SoundLibrary.h
     Level/ViewToggles.cpp
-    Level/ViewToggles.h
     Testing/BasicTestHooks.cpp
-    Testing/BasicTestHooks.h
     Testing/GameDiagnostics.cpp
-    Testing/GameDiagnostics.h
     Testing/PairedBench.cpp
-    Testing/PairedBench.h
     Testing/TestScript.cpp
-    Testing/TestScript.h
-    World/FixedStep.h
-    World/GameState.h
-    World/GameWorld.h
     World/Impostors.cpp
-    World/Impostors.h
     World/LiveEffects.cpp
+    # Private: the world's live effects, used only inside the framework.
     World/LiveEffects.h
 )
 
-target_include_directories(
+# v0.0.21 (M134): the public headers, a file set as the engine's are
+# (Engine/CMakeLists.txt): the include directory in the build, and what an
+# SDK installs.
+target_sources(
     AtomFramework
     PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
+    FILE_SET HEADERS
+    BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}
+    FILES
+        Character/Animator.h
+        Character/LabViewer.h
+        Character/PlayerController.h
+        Character/SpringArm.h
+        Diagnostics/DiagnosticsReport.h
+        Environment/Atmosphere.h
+        Environment/EnvironmentController.h
+        Environment/EnvironmentPresets.h
+        Interaction/ActionExecutor.h
+        Interaction/Actions.h
+        Interaction/InteractionSystem.h
+        Interaction/MessageFeed.h
+        Interaction/Sequence.h
+        Level/Environment.h
+        Level/FileWatcher.h
+        Level/JsonText.h
+        Level/Level.h
+        Level/LevelData.h
+        Level/LevelManager.h
+        Level/ModelCache.h
+        Level/ScreenProgram.h
+        Level/SoundLibrary.h
+        Level/ViewToggles.h
+        Platform/AssetRoots.h
+        Platform/RunLog.h
+        Settings/Calibration.h
+        Settings/GameSettings.h
+        Settings/SaveGame.h
+        Settings/SettingsStore.h
+        Testing/BasicTestHooks.h
+        Testing/GameDiagnostics.h
+        Testing/PairedBench.h
+        Testing/TestScript.h
+        UI/MenuScreen.h
+        UI/SettingsScreen.h
+        UI/UiFonts.h
+        UI/UiKit.h
+        World/FixedStep.h
+        World/GameState.h
+        World/GameWorld.h
+        World/Impostors.h
 )
 
-# SDL for the pref path (RunLog); JSON only inside the parsers (settings, levels).
+# SDL for the pref path (RunLog). JSON is PUBLIC since M134: a public
+# header, Level/JsonText.h (the typed getters the demo's parsers share),
+# includes it - so a game that includes it needs nlohmann's headers too.
 target_link_libraries(
     AtomFramework
     PUBLIC
         SDL3::SDL3
         AtomEngine # M82: the developer switches, and the renderer the diagnostics report reads
-    PRIVATE
         nlohmann_json::nlohmann_json
 )
 # v0.0.19: no ImGui, no tool code. The F10 panels became the workspace's;

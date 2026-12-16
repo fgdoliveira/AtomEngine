@@ -14,12 +14,9 @@ target_sources(
         Core/Log.cpp
         Core/Trace.cpp
         Audio/Synth.cpp
-        Audio/Synth.h
         Audio/SynthStream.cpp
-        Audio/SynthStream.h
         Core/Time.cpp
         Debug/PerfOverlay.cpp
-        Debug/PerfOverlay.h
         "${CMAKE_CURRENT_BINARY_DIR}/Generated/OverlayFont.cpp"
         Physics/CollisionWorld.cpp
         Platform/CrashReport.cpp
@@ -28,11 +25,8 @@ target_sources(
         Platform/Window.cpp
         Renderer/Glow.cpp
         Renderer/GPUDevice.cpp
-        Renderer/GPUDevice.h
         Core/AssetLog.cpp
-        Core/AssetLog.h
         Renderer/GpuResources.cpp
-        Renderer/GpuResources.h
         Renderer/Mesh.cpp
         Renderer/RenderTargets.cpp
         Renderer/Renderer.cpp
@@ -42,47 +36,63 @@ target_sources(
         Scene/Camera.cpp
         UI/Font.cpp
         UI/UIRenderer.cpp
+        # Private headers: the renderer's internals, which no public header
+        # includes and no game needs (v0.0.21, M134).
+        Renderer/GpuResources.h
+        Renderer/Shader.h
 
+    # v0.0.21 (M134): the public headers - what a game may include, and what
+    # those headers include in turn. A file set: its folder is the include
+    # directory in the build, and an SDK installs exactly these (M135).
+    # Tests/SDK checks each compiles alone and includes only public headers.
     PUBLIC
+    FILE_SET HEADERS
+    BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}
+    FILES
         Assets/Animation.h
         Assets/Model.h
         Assets/Skin.h
         Audio/AudioSystem.h
+        Audio/Reverb.h
+        Audio/Synth.h
+        Audio/SynthStream.h
         Core/Application.h
+        Core/AssetLog.h
+        Core/DevSwitch.h
         Core/FrameStatsWindow.h
         Core/FrameTiming.h
+        Core/LatencyProbe.h
         Core/Log.h
         Core/Profile.h
-        Core/Trace.h
-        Core/LatencyProbe.h
+        Core/SlotMap.h
         Core/Time.h
+        Core/Trace.h
+        Debug/PerfOverlay.h
         Physics/CollisionWorld.h
         Platform/CrashReport.h
         Platform/Input.h
         Platform/Memory.h
         Platform/Window.h
         Renderer/Glow.h
+        Renderer/GPUDevice.h
         Renderer/Lighting.h
         Renderer/Material.h
         Renderer/Mesh.h
         Renderer/Particles.h
+        Renderer/Renderer.h
         Renderer/RenderSettings.h
         Renderer/RenderTargets.h
-        Renderer/Renderer.h
-        Renderer/Shader.h
+        Renderer/RenderTexture.h
         Renderer/SpotLight.h
         Renderer/Texture.h
-        Renderer/RenderTexture.h
-        Audio/Reverb.h
         Scene/Camera.h
         UI/Font.h
         UI/UIRenderer.h
 )
 
+# The public include directory comes with the file set (BASE_DIRS).
 target_include_directories(
     AtomEngine
-    PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
     PRIVATE
         ${ATOM_ENGINE_ROOT}/external/cgltf
         ${ATOM_ENGINE_ROOT}/external/stb

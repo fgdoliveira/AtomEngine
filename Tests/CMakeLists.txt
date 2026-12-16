@@ -119,6 +119,11 @@ add_test(NAME SDK.read_project
                  -P ${CMAKE_CURRENT_SOURCE_DIR}/SDK/ReadProject.cmake)
 set_tests_properties(SDK.read_project PROPERTIES LABELS "cpu;sdk" TIMEOUT 120)
 
+# v0.0.21 (M134): the public header boundary - every public header of the
+# engine and the framework includes only public headers and compiles alone.
+include(SDK/PublicHeaders.cmake)
+atom_add_public_header_tests(AtomSdkTests LIBS AtomEngine AtomFramework)
+
 # AtomTests: every CPU test target, built together (CI, the full check).
 get_property(ATOM_ALL_TESTS GLOBAL PROPERTY ATOM_TEST_TARGETS)
 add_custom_target(AtomTests DEPENDS ${ATOM_ALL_TESTS})
