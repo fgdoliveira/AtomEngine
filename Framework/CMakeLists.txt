@@ -51,6 +51,9 @@ add_library(
     World/LiveEffects.h
 )
 
+# v0.0.21 (M135): Atom::Framework, as the installed package names it.
+add_library(Atom::Framework ALIAS AtomFramework)
+
 # v0.0.21 (M134): the public headers, a file set as the engine's are
 # (Engine/CMakeLists.txt): the include directory in the build, and what an
 # SDK installs.

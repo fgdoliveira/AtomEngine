@@ -1,4 +1,7 @@
 add_library(AtomEngine STATIC)
+# v0.0.21 (M135): the name a game uses, in this tree and from the installed
+# package alike (cmake/AtomInstall.cmake exports it as Atom::Engine).
+add_library(Atom::Engine ALIAS AtomEngine)
 
 target_sources(
     AtomEngine

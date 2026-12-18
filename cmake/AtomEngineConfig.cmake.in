@@ -1,0 +1,20 @@
+# AtomEngine @PROJECT_VERSION@ as an installed package (v0.0.21, M135;
+# written by cmake/AtomInstall.cmake). find_package(AtomEngine CONFIG)
+# gives Atom::Engine and Atom::Framework.
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+# What the engine's targets name, installed beside it by their own rules.
+find_dependency(SDL3 CONFIG)
+find_dependency(glm CONFIG)
+find_dependency(nlohmann_json CONFIG)
+
+include("${CMAKE_CURRENT_LIST_DIR}/AtomEngineTargets.cmake")
+
+# The C++ runtime the engine's libraries link (M66: static, /MT and /MTd).
+# Every target of the game must link the same one, or the link fails with
+# LNK2038: set_target_properties(<game> PROPERTIES MSVC_RUNTIME_LIBRARY
+# "${ATOM_MSVC_RUNTIME}").
+set(ATOM_MSVC_RUNTIME "@ATOM_MSVC_RUNTIME@")
+
+check_required_components(AtomEngine)
