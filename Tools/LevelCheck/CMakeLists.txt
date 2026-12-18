@@ -3,7 +3,13 @@
 # authoring library's (Authoring/Level/LevelCheck.h, v0.0.19).
 add_executable(AtomLevelCheck Main.cpp)
 target_link_libraries(AtomLevelCheck PRIVATE AtomAuthoring AtomProject) # v0.0.19: projects found by their descriptors
-target_compile_definitions(AtomLevelCheck PRIVATE ATOM_SOURCE_DIR="${ATOM_ENGINE_ROOT}")
+# v0.0.21 (M137): built for a binary SDK, it records no source folder - it
+# finds the SDK it's installed in, and a build machine's path would ship.
+if(ATOM_INSTALL_SDK)
+    target_compile_definitions(AtomLevelCheck PRIVATE ATOM_SOURCE_DIR="")
+else()
+    target_compile_definitions(AtomLevelCheck PRIVATE ATOM_SOURCE_DIR="${ATOM_ENGINE_ROOT}")
+endif()
 
 # Each app's levels, checked as a CPU test of that owner (the "content"
 # kind: shipped files). Errors fail it; warnings are printed.

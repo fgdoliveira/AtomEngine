@@ -1,0 +1,43 @@
+AtomEngine @VERSION@ - binary SDK (win64)
+=========================================
+
+A C++20 game engine on SDL3's GPU API (Direct3D 12), prebuilt: the
+engine's and framework's public headers and static libraries (Debug and
+Release), its compiled shaders, the shared content, the dependencies a
+game links (SDL3, GLM, nlohmann/json) and two tools, AtomProjectTool and
+AtomLevelCheck. A game built against it compiles none of the engine.
+Licence: MIT (LICENSE.txt); each dependency keeps its own (licenses/,
+share/atom/Content/Fonts/).
+
+Requirements: Windows 10/11, Visual Studio 2022 or later (MSVC, C++20)
+and CMake 3.26+. No shader compiler: the shaders come compiled.
+
+The libraries link the C++ runtime statically (/MT, /MTd in Debug); a
+game must use the same, which atom_add_project sets on it. Other
+compilers and runtimes aren't supported.
+
+1. Make a game - anywhere, its own folder and build
+
+    bin\AtomProjectTool.exe create --in <folder> --name MyGame
+
+    MyGame\CMakeUserPresets.json names this SDK. Add Source\Main.cpp
+    (start from samples\HelloAtom\Main.cpp), then:
+
+    cd <folder>\MyGame
+    cmake --preset atom
+    cmake --build build --config Debug
+    build\bin\Debug\MyGame\MyGame.exe
+
+2. Or use it from any CMake project
+
+    find_package(AtomEngine CONFIG REQUIRED)    (CMAKE_PREFIX_PATH: this folder)
+    target_link_libraries(MyGame PRIVATE Atom::Engine Atom::Framework)
+
+3. Check a project's levels
+
+    bin\AtomLevelCheck.exe --project <folder>\MyGame\MyGame.atomproject.json
+
+docs\Getting-Started.md walks through it; docs\Architecture.md explains
+how the engine is put together. Atom Workspace, the bundled games and the
+engine's source are in the source SDK of the same version (its zip
+ends in -src.zip).

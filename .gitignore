@@ -34,6 +34,8 @@ audits/
 # Distribution (M68): its build folder and the staged package
 /build-dist/
 /Dist/
+# v0.0.21 (M137): the binary SDK's build (Tools/Dist/sdk.ps1 -Binary)
+/build-sdk/
 
 # M96: the build with the minimal tracer
 /build-trace/

@@ -77,3 +77,12 @@ install(
 # the shared content a project names with atom_add_project(CONTENT ...).
 install(DIRECTORY "${ATOM_SHADER_OUTPUT_DIR}/" DESTINATION "share/atom/shaders/$<CONFIG>")
 install(DIRECTORY "${ATOM_CONTENT_DIR}/" DESTINATION share/atom/Content)
+
+# M137: the command-line tools, Release only, in bin/ beside SDL3.dll - they
+# find the SDK they're in (Project/InstalledSdk). Atom Workspace isn't
+# installed: it works from a source and build tree (the source SDK has it).
+foreach(tool AtomProjectTool AtomLevelCheck)
+    if(TARGET ${tool})
+        install(TARGETS ${tool} RUNTIME DESTINATION bin CONFIGURATIONS Release)
+    endif()
+endforeach()
