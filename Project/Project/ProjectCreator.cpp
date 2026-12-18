@@ -23,11 +23,14 @@ namespace AtomProject
         // The project's own build (v0.0.20): it is the top-level project and
         // adds the engine below it; atom_add_project (the engine's
         // cmake/AtomProject.cmake) makes the executable from the descriptor.
+        // v0.0.21 (M136): or finds a prebuilt SDK as a package - whichever
+        // ATOM_ENGINE_DIR names.
         // Raw strings with a delimiter of their own: CMake and JSON text holds
         // ')"', which would end a plain R"(...)" early.
         const char* CMakeTemplate = R"tmpl(# @NAME@ - an AtomEngine project (made by AtomProjectTool / Atom Workspace).
-# It owns its build: the engine is added below it, and atom_add_project makes
-# the executable that @NAME@.atomproject.json names, from Source/.
+# It owns its build: it uses the engine - a prebuilt SDK, or the engine's
+# source built below it - and atom_add_project makes the executable that
+# @NAME@.atomproject.json names, from Source/.
 #
 #   cmake --preset atom          (CMakeUserPresets.json: this machine's engine)
 #   cmake --preset default       (the ATOM_ENGINE_DIR environment variable)
@@ -37,12 +40,19 @@ namespace AtomProject
 cmake_minimum_required(VERSION 3.26)
 project(@NAME@ LANGUAGES CXX)
 
-set(ATOM_ENGINE_DIR "$ENV{ATOM_ENGINE_DIR}" CACHE PATH "The AtomEngine folder this project builds against")
-if(NOT EXISTS "${ATOM_ENGINE_DIR}/cmake/AtomProject.cmake")
-    message(FATAL_ERROR "@NAME@ needs the AtomEngine folder: configure with --preset atom (CMakeUserPresets.json), "
-                        "or set ATOM_ENGINE_DIR (got '${ATOM_ENGINE_DIR}').")
+set(ATOM_ENGINE_DIR "$ENV{ATOM_ENGINE_DIR}" CACHE PATH "The AtomEngine this project builds against: an SDK or the engine's source folder")
+if(EXISTS "${ATOM_ENGINE_DIR}/lib/cmake/AtomEngine/AtomEngineConfig.cmake")
+    # A binary SDK: the engine prebuilt, found as a package (its
+    # dependencies are installed beside it).
+    list(APPEND CMAKE_PREFIX_PATH "${ATOM_ENGINE_DIR}")
+    find_package(AtomEngine CONFIG REQUIRED PATHS "${ATOM_ENGINE_DIR}" NO_DEFAULT_PATH)
+elseif(EXISTS "${ATOM_ENGINE_DIR}/cmake/AtomProject.cmake")
+    # The engine's source: compiled below this project, in its build folder.
+    add_subdirectory("${ATOM_ENGINE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/atom")
+else()
+    message(FATAL_ERROR "@NAME@ needs AtomEngine - an SDK or its source folder: configure with --preset atom "
+                        "(CMakeUserPresets.json), or set ATOM_ENGINE_DIR (got '${ATOM_ENGINE_DIR}').")
 endif()
-add_subdirectory("${ATOM_ENGINE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/atom")
 
 # Shared pieces of the engine's Content/ this project uses: CONTENT Kit Sky ...
 atom_add_project()
@@ -87,7 +97,8 @@ CMakeUserPresets.json
         const char* ReadmeTemplate = R"tmpl(# @NAME@
 
 An AtomEngine project. `@NAME@.atomproject.json` says what it is;
-`CMakeLists.txt` builds it, with the engine added below it.
+`CMakeLists.txt` builds it, against a prebuilt AtomEngine SDK or the
+engine's source (compiled below it).
 
 | Folder | Holds |
 |---|---|

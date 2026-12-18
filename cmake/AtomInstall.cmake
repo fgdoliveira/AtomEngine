@@ -19,7 +19,18 @@
 # (ATOM_DEV_TOOLS, the GLM settings) from the targets, as add_subdirectory
 # gives them (M127). The C++ runtime is static (M66): the game must match it
 # (ATOM_MSVC_RUNTIME, set by the config file) or the link fails (LNK2038).
+#
+# M136: and what a project's build needs from it - atom_add_project and
+# atom_app_payload (installed beside the config, which includes them), the
+# compiled shaders (share/atom/shaders/<config>/) and the shared Content/
+# (share/atom/Content/) - so a game's CMakeLists.txt reads the same with a
+# package as with the engine's source.
 include(CMakePackageConfigHelpers)
+
+if(NOT TARGET AtomShaders)
+    message(FATAL_ERROR "ATOM_INSTALL_SDK needs ATOM_BUILD_SHADERS=ON (dxc): the package ships the compiled shaders, "
+                        "since a game built against it compiles none")
+endif()
 
 set(ATOM_PACKAGE_CMAKE_DIR "lib/cmake/AtomEngine")
 
@@ -57,5 +68,12 @@ install(
     FILES
         "${CMAKE_CURRENT_BINARY_DIR}/AtomEngineConfig.cmake"
         "${CMAKE_CURRENT_BINARY_DIR}/AtomEngineConfigVersion.cmake"
+        "${CMAKE_CURRENT_LIST_DIR}/AtomApps.cmake"
+        "${CMAKE_CURRENT_LIST_DIR}/AtomProject.cmake"
     DESTINATION ${ATOM_PACKAGE_CMAKE_DIR}
 )
+
+# M136: each configuration's shaders (Debug's keep their debug info), and
+# the shared content a project names with atom_add_project(CONTENT ...).
+install(DIRECTORY "${ATOM_SHADER_OUTPUT_DIR}/" DESTINATION "share/atom/shaders/$<CONFIG>")
+install(DIRECTORY "${ATOM_CONTENT_DIR}/" DESTINATION share/atom/Content)

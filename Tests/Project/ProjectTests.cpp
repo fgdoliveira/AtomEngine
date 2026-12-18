@@ -99,9 +99,11 @@ TEST_CASE("Creating a project makes its folders, descriptor and its own build - 
     const DescriptorLoad descriptor = LoadDescriptor(result.descriptorPath);
     REQUIRE(descriptor.descriptor);
     CHECK(descriptor.descriptor->engine == "0.0.20");
-    // Its own top-level build: the engine below it, the executable from the descriptor.
+    // Its own top-level build: a prebuilt SDK found as a package, or the
+    // engine's source below it (M136); the executable from the descriptor.
     const std::string cmake = Read(project / "CMakeLists.txt");
     CHECK(cmake.find("project(MyGame LANGUAGES CXX)") != std::string::npos);
+    CHECK(cmake.find("find_package(AtomEngine CONFIG REQUIRED") != std::string::npos);
     CHECK(cmake.find("add_subdirectory(\"${ATOM_ENGINE_DIR}\"") != std::string::npos);
     CHECK(cmake.find("atom_add_project(") != std::string::npos);
     CHECK(Read(project / "CMakePresets.json").find("\"name\": \"atom-base\"") != std::string::npos);

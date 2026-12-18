@@ -64,9 +64,13 @@ int main(int argc, char** argv)
         return Usage();
     }
     std::error_code error;
-    if (!request.engineDir.empty() && !std::filesystem::exists(std::filesystem::path(request.engineDir) / "cmake" / "AtomProject.cmake", error))
+    // The engine's source, or (v0.0.21, M136) a prebuilt SDK: the project's
+    // CMakeLists.txt takes either.
+    const std::filesystem::path engine(request.engineDir);
+    if (!request.engineDir.empty() && !std::filesystem::exists(engine / "cmake" / "AtomProject.cmake", error) &&
+        !std::filesystem::exists(engine / "lib" / "cmake" / "AtomEngine" / "AtomEngineConfig.cmake", error))
     {
-        std::cerr << "refused: --engine \"" << request.engineDir << "\" is not an AtomEngine folder\n";
+        std::cerr << "refused: --engine \"" << request.engineDir << "\" is neither AtomEngine's source nor an AtomEngine SDK\n";
         return 1;
     }
     const AtomProject::CreateResult result = AtomProject::CreateProject(request);

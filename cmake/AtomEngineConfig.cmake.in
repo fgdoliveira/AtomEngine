@@ -1,6 +1,6 @@
 # AtomEngine @PROJECT_VERSION@ as an installed package (v0.0.21, M135;
 # written by cmake/AtomInstall.cmake). find_package(AtomEngine CONFIG)
-# gives Atom::Engine and Atom::Framework.
+# gives Atom::Engine and Atom::Framework, and atom_add_project (M136).
 @PACKAGE_INIT@
 
 include(CMakeFindDependencyMacro)
@@ -16,5 +16,20 @@ include("${CMAKE_CURRENT_LIST_DIR}/AtomEngineTargets.cmake")
 # LNK2038: set_target_properties(<game> PROPERTIES MSVC_RUNTIME_LIBRARY
 # "${ATOM_MSVC_RUNTIME}").
 set(ATOM_MSVC_RUNTIME "@ATOM_MSVC_RUNTIME@")
+# M136: a runtime set for the whole game (CMAKE_MSVC_RUNTIME_LIBRARY) must
+# be the same one, or the game's own libraries would fail to link.
+if(DEFINED CMAKE_MSVC_RUNTIME_LIBRARY AND NOT CMAKE_MSVC_RUNTIME_LIBRARY STREQUAL ATOM_MSVC_RUNTIME)
+    message(FATAL_ERROR "AtomEngine's libraries link the C++ runtime '${ATOM_MSVC_RUNTIME}' (static); "
+                        "this project sets CMAKE_MSVC_RUNTIME_LIBRARY to '${CMAKE_MSVC_RUNTIME_LIBRARY}'. "
+                        "Use the same, or leave it unset (atom_add_project sets it on the game).")
+endif()
+
+# M136: what a project's build reads, as the engine's source tree sets it -
+# atom_add_project, atom_app_payload, the compiled shaders and Content/.
+set(ATOM_PACKAGE_DIR "${PACKAGE_PREFIX_DIR}")
+set(ATOM_SHADER_OUTPUT_DIR "${PACKAGE_PREFIX_DIR}/share/atom/shaders/$<CONFIG>")
+set(ATOM_CONTENT_DIR "${PACKAGE_PREFIX_DIR}/share/atom/Content")
+include("${CMAKE_CURRENT_LIST_DIR}/AtomApps.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/AtomProject.cmake")
 
 check_required_components(AtomEngine)

@@ -16,6 +16,10 @@
 # the engine below it). Such a target isn't in the engine's folder, so it
 # doesn't inherit the engine's C++ runtime setting: it is set here, the
 # same static runtime every engine library links (a mismatch is LNK2038).
+#
+# v0.0.21 (M136): and for a game that finds an installed package
+# (find_package(AtomEngine)): the package installs this file and sets
+# ATOM_PACKAGE_DIR, ATOM_SHADER_OUTPUT_DIR and ATOM_MSVC_RUNTIME.
 function(atom_app_payload target)
     cmake_parse_arguments(PARSE_ARGV 1 ARG "" "" "COPY")
     list(LENGTH ARG_COPY count)
@@ -31,6 +35,10 @@ function(atom_app_payload target)
     set(commands COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> "${payload}")
     if(TARGET AtomShaders)
         add_dependencies(${target} AtomShaders)
+        list(APPEND commands COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${ATOM_SHADER_OUTPUT_DIR}" "${payload}/shaders")
+    elseif(ATOM_PACKAGE_DIR)
+        # v0.0.21 (M136): from an installed package, the shaders it shipped
+        # compiled (AtomEngineConfig.cmake points ATOM_SHADER_OUTPUT_DIR there).
         list(APPEND commands COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${ATOM_SHADER_OUTPUT_DIR}" "${payload}/shaders")
     endif()
     while(ARG_COPY)
