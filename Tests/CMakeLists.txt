@@ -113,6 +113,15 @@ add_test(NAME SDK.consumer_builds
          COMMAND ${CMAKE_COMMAND} -DENGINE=${ATOM_ENGINE_ROOT} -DWORK=${CMAKE_BINARY_DIR}/sdk-consumer-test
                  -P ${CMAKE_CURRENT_SOURCE_DIR}/SDK/ConsumerBuilds.cmake)
 set_tests_properties(SDK.consumer_builds PROPERTIES LABELS "configure;sdk" TIMEOUT 1800)
+# v0.0.21 (M138): the same game against the engine installed as a package
+# (built and installed first, both configurations): the binary SDK's path.
+# Needs dxc for the package's shaders - registered only when they build here.
+if(TARGET AtomShaders)
+    add_test(NAME SDK.consumer_package
+             COMMAND ${CMAKE_COMMAND} -DENGINE=${ATOM_ENGINE_ROOT} -DWORK=${CMAKE_BINARY_DIR}/sdk-package-test -DMODE=package
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/SDK/ConsumerBuilds.cmake)
+    set_tests_properties(SDK.consumer_package PROPERTIES LABELS "configure;sdk" TIMEOUT 3600)
+endif()
 # M128: atom_add_project's descriptor rules, in script mode (seconds).
 add_test(NAME SDK.read_project
          COMMAND ${CMAKE_COMMAND} -DENGINE=${ATOM_ENGINE_ROOT} -DWORK=${CMAKE_BINARY_DIR}/sdk-read-project-test
