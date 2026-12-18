@@ -64,16 +64,19 @@ if ($Level -eq "changed") {
     Write-Host ("changed: {0} file(s) since {1} ({2})" -f $files.Count, $Base, $mergeBase.Substring(0, 7))
     foreach ($file in $files) {
         $rule = $table.Rules | Where-Object { $file -match $_.Pattern } | Select-Object -First 1
+        # The rule's (?<scenario>...) group, from this file's own match only:
+        # an unmapped file has none, and $Matches would still hold another
+        # file's groups - or be null, which indexing fails on (v0.0.21).
+        $scenario = ""
         if (-not $rule) {
             $unmapped += $file
             $rule = $table.Fallback
             Write-Host ("  {0}  ->  UNMAPPED: fallback" -f $file) -ForegroundColor Yellow
         }
-        else {
-            # $file -match ran last on the matching rule: $Matches holds its groups.
-            [void]($file -match $rule.Pattern)
+        elseif ($file -match $rule.Pattern -and $Matches.ContainsKey('scenario')) {
+            $scenario = $Matches['scenario']
         }
-        $names = @($rule.Scenarios | Where-Object { $_ } | ForEach-Object { $_ -replace '\$scenario', $Matches['scenario'] })
+        $names = @($rule.Scenarios | Where-Object { $_ } | ForEach-Object { $_ -replace '\$scenario', $scenario })
         # A scenario file the branch deleted runs nothing (its test is gone).
         if (($rule.Scenarios -match '\$scenario') -and -not (Test-Path -LiteralPath $file)) { $names = @() }
         if ($rule.Build -ne $false) { $needsBuild = $true }
