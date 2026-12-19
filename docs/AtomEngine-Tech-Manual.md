@@ -1,6 +1,6 @@
 # AtomEngine — Technical Manual
 
-A study guide to every concept the engine uses, as of **v0.0.20**. v0.0.1 (M2–M8) covers rendering, lighting and fog, shadows, tonemapping and grading, particles, audio and the scripted unease moments. v0.0.2 (M9–M14) adds text and UI, entities and interaction, dialogue, data-driven levels, automated testing and validation (§28–§33). v0.0.3 (M15–M20) adds baked lighting (vertex colours and lightmaps), alpha-tested materials, decals, rigid animation and vertex sway, a fourth level, and authoring tools: schemas, precise errors, hot reload and Blender markers (§34–§39). v0.0.4 (M22–M28) adds the night city: chunks, cells and distance layers, a collision grid, draw sorting and a model cache; emissive masks, glow, halos and a night sky; facade shells, impostors and skyline cards; per-chunk lightmaps, live lights and a wet road; action sequences; render-to-texture screens, a fixed timestep and a room reverb; and a cached asset build (§40–§46). v0.0.5 (M29–M34) makes a pachinko machine playable: documentation captures, input contexts and a mode switch into a 2D game, 2D physics, playfields and rules as data, a seeded lottery, and counters for an economy (§47–§52). v0.0.6 (M35–M40) animates characters: skeletal skinning, a model-viewer lab with debug views, pose blending and an animation state machine, and a third-person character with a spring-arm camera; and a regression found by measuring against the last release (§53–§57). v0.0.7 (M41–M46) goes into the dark: developer tools with Dear ImGui, spot lights with a specular highlight, a spot shadow map, a flashlight that reveals what only its beam shows, a dark passage between two levels, light culling, and a way of measuring performance that a laptop's drift can't fool (§58–§63). v0.0.8 (M47–M52) adds water and weather: a procedural day sky, stylized water in a lakeshore lab, environment presets blended at runtime, rain and wind, a planar reflection, and a regression caught by measuring against the last release (§64–§69). v0.0.9 (M53–M58) hardens the engine after an architecture audit: GPU lifetimes checked at shutdown, honest CMake dependencies, continuous integration, an explicit runtime asset payload, diagnostics moved out of the game coordinator, load timings, an architecture document, and tooling for hung benchmarks and cheap validation (§70–§75). v0.0.10 (M59–M65) makes the engine portable across machines: a settings model that keeps the GPU choice apart from the graphics quality, a command line read before the device exists, saved settings and a Settings panel, a diagnostics report and a doctor script, a high-performance GPU option that falls back safely on hybrid laptops, opt-in calibration, and the trade-off between frames in flight, GPU clocks and input latency (§76–§82). v0.0.11 (M66–M71) takes the game out of the repository: the GPU device separated from window presentation, so a hybrid laptop's failure is reported at the step where it happens, then a statically linked C++ runtime, a windowed program that keeps a log, one package command built on CMake's install rules, a CI check that a clean clone can make the package, a policy for what ships, and a clean-machine test (§83–§89). v0.0.12 (M72–M75) measures input latency: click-to-display with PresentMon, where the time goes inside the engine, waiting for the swapchain before reading input, 2 frames in flight with a safeguard, and measurement that needs no administrator rights (§90–§94). v0.0.13 (M76–M83) adds a second game, DRIFT, a faithful port of a three.js web game: a framework layer the games share, rules ported line by line as pure seeded code, toon shading and inverted-hull outlines, a live synth on the audio thread with a lock-free command queue, validation chosen by what changed, packages without developer tools, one F1 overlay and one diagnostics report for every game, and two old bugs a second game exposed (double precision in a Debug shader, blurry text from a mipmapped font atlas) (§95–§103). v0.0.14 (M84–M92) gives the engine a front door and a direction: three layers (engine, framework, apps) with extension points and asset roots, a Showcase that is a place rather than a collage, capabilities as Features checked by tests and shown through a lens, one UI and one set of developer tools for every app, text rasterised at the size it is drawn, menus and player settings, a benchmark mode, and HelloAtom, the smallest app (§104–§112). v0.0.15 (M93–M102) is about observability: ATOM ARENA, a seeded workload built to judge profiling tools; zero-cost profiling zones and a minimal built-in tracer, chosen over an external profiler by criteria fixed in advance; the first-frame hitch moved into loading; the CPU's work told apart from its wait for the GPU; log lines with a time, a level and a subsystem; why it stopped (device removal, crash minidumps, symbols); process and GPU memory (§113–§120). v0.0.16 (M103–M110) is about ownership: every test, scenario and asset belongs to the engine, the framework, the shared content or one app and sees only what that owner ships — a check that could not fail made to measure, one test executable per owner with unit and content runs, asset lookups that never borrow another app's files, scenarios registered by their app and a check that runs only the owners a change touches, a runtime folder per app, and the apps placed under `Apps/` by purpose (§121–§128). v0.0.17 (M111–M117) is about authoring: one authority per fact and warnings when a level file overrides a marker, content checked without the game by the parser's own rules, an export of one unit or only its markers that rewrites nothing unchanged, F10's read-only entity report, a marker panel in Blender, a level made by hand through the same pipeline, and the glTF subset the engine reads (§129–§136). v0.0.18 makes the demo a game to play: a store character held on a frame, mumbled speech on the synthesiser timed to the text, a ride down a procedural coast road (a spline by arc length, a soft-leash controller, a leaning camera), terrain and night lighting for a coast and a shore, progress kept at save points with an atomic save file and a title screen, and the development tools and bugs that came with them (§137–§143). v0.0.19 (M118–M126) moves the development tools out of the games into Atom Workspace, a program of their own: the runtime kept free of tool code by a build guard, projects as self-describing folders created atomically and discovered by CMake, a frame rendered into a texture a panel can show, an immediate-mode UI with docking and detachable windows (and the format rule they taught), levels previewed without their game, tools run as separate processes read through pipes, and a program that tests itself (§144–§151). v0.0.20 (M127–M133) lets a game live outside the engine's repository: the engine built as a subproject of the game's own CMake (settings carried as usage requirements, not directory variables), a project's executable made from its descriptor by one CMake function, projects that own their build with presets and a machine-local engine path, the workspace configuring and building them in their own folders, a source SDK archive staged from what git tracks, and the SDK tested end to end from its zip and guarded by CI (§152–§157).
+A study guide to every concept the engine uses, as of **v0.0.21**. v0.0.1 (M2–M8) covers rendering, lighting and fog, shadows, tonemapping and grading, particles, audio and the scripted unease moments. v0.0.2 (M9–M14) adds text and UI, entities and interaction, dialogue, data-driven levels, automated testing and validation (§28–§33). v0.0.3 (M15–M20) adds baked lighting (vertex colours and lightmaps), alpha-tested materials, decals, rigid animation and vertex sway, a fourth level, and authoring tools: schemas, precise errors, hot reload and Blender markers (§34–§39). v0.0.4 (M22–M28) adds the night city: chunks, cells and distance layers, a collision grid, draw sorting and a model cache; emissive masks, glow, halos and a night sky; facade shells, impostors and skyline cards; per-chunk lightmaps, live lights and a wet road; action sequences; render-to-texture screens, a fixed timestep and a room reverb; and a cached asset build (§40–§46). v0.0.5 (M29–M34) makes a pachinko machine playable: documentation captures, input contexts and a mode switch into a 2D game, 2D physics, playfields and rules as data, a seeded lottery, and counters for an economy (§47–§52). v0.0.6 (M35–M40) animates characters: skeletal skinning, a model-viewer lab with debug views, pose blending and an animation state machine, and a third-person character with a spring-arm camera; and a regression found by measuring against the last release (§53–§57). v0.0.7 (M41–M46) goes into the dark: developer tools with Dear ImGui, spot lights with a specular highlight, a spot shadow map, a flashlight that reveals what only its beam shows, a dark passage between two levels, light culling, and a way of measuring performance that a laptop's drift can't fool (§58–§63). v0.0.8 (M47–M52) adds water and weather: a procedural day sky, stylized water in a lakeshore lab, environment presets blended at runtime, rain and wind, a planar reflection, and a regression caught by measuring against the last release (§64–§69). v0.0.9 (M53–M58) hardens the engine after an architecture audit: GPU lifetimes checked at shutdown, honest CMake dependencies, continuous integration, an explicit runtime asset payload, diagnostics moved out of the game coordinator, load timings, an architecture document, and tooling for hung benchmarks and cheap validation (§70–§75). v0.0.10 (M59–M65) makes the engine portable across machines: a settings model that keeps the GPU choice apart from the graphics quality, a command line read before the device exists, saved settings and a Settings panel, a diagnostics report and a doctor script, a high-performance GPU option that falls back safely on hybrid laptops, opt-in calibration, and the trade-off between frames in flight, GPU clocks and input latency (§76–§82). v0.0.11 (M66–M71) takes the game out of the repository: the GPU device separated from window presentation, so a hybrid laptop's failure is reported at the step where it happens, then a statically linked C++ runtime, a windowed program that keeps a log, one package command built on CMake's install rules, a CI check that a clean clone can make the package, a policy for what ships, and a clean-machine test (§83–§89). v0.0.12 (M72–M75) measures input latency: click-to-display with PresentMon, where the time goes inside the engine, waiting for the swapchain before reading input, 2 frames in flight with a safeguard, and measurement that needs no administrator rights (§90–§94). v0.0.13 (M76–M83) adds a second game, DRIFT, a faithful port of a three.js web game: a framework layer the games share, rules ported line by line as pure seeded code, toon shading and inverted-hull outlines, a live synth on the audio thread with a lock-free command queue, validation chosen by what changed, packages without developer tools, one F1 overlay and one diagnostics report for every game, and two old bugs a second game exposed (double precision in a Debug shader, blurry text from a mipmapped font atlas) (§95–§103). v0.0.14 (M84–M92) gives the engine a front door and a direction: three layers (engine, framework, apps) with extension points and asset roots, a Showcase that is a place rather than a collage, capabilities as Features checked by tests and shown through a lens, one UI and one set of developer tools for every app, text rasterised at the size it is drawn, menus and player settings, a benchmark mode, and HelloAtom, the smallest app (§104–§112). v0.0.15 (M93–M102) is about observability: ATOM ARENA, a seeded workload built to judge profiling tools; zero-cost profiling zones and a minimal built-in tracer, chosen over an external profiler by criteria fixed in advance; the first-frame hitch moved into loading; the CPU's work told apart from its wait for the GPU; log lines with a time, a level and a subsystem; why it stopped (device removal, crash minidumps, symbols); process and GPU memory (§113–§120). v0.0.16 (M103–M110) is about ownership: every test, scenario and asset belongs to the engine, the framework, the shared content or one app and sees only what that owner ships — a check that could not fail made to measure, one test executable per owner with unit and content runs, asset lookups that never borrow another app's files, scenarios registered by their app and a check that runs only the owners a change touches, a runtime folder per app, and the apps placed under `Apps/` by purpose (§121–§128). v0.0.17 (M111–M117) is about authoring: one authority per fact and warnings when a level file overrides a marker, content checked without the game by the parser's own rules, an export of one unit or only its markers that rewrites nothing unchanged, F10's read-only entity report, a marker panel in Blender, a level made by hand through the same pipeline, and the glTF subset the engine reads (§129–§136). v0.0.18 makes the demo a game to play: a store character held on a frame, mumbled speech on the synthesiser timed to the text, a ride down a procedural coast road (a spline by arc length, a soft-leash controller, a leaning camera), terrain and night lighting for a coast and a shore, progress kept at save points with an atomic save file and a title screen, and the development tools and bugs that came with them (§137–§143). v0.0.19 (M118–M126) moves the development tools out of the games into Atom Workspace, a program of their own: the runtime kept free of tool code by a build guard, projects as self-describing folders created atomically and discovered by CMake, a frame rendered into a texture a panel can show, an immediate-mode UI with docking and detachable windows (and the format rule they taught), levels previewed without their game, tools run as separate processes read through pipes, and a program that tests itself (§144–§151). v0.0.20 (M127–M133) lets a game live outside the engine's repository: the engine built as a subproject of the game's own CMake (settings carried as usage requirements, not directory variables), a project's executable made from its descriptor by one CMake function, projects that own their build with presets and a machine-local engine path, the workspace configuring and building them in their own folders, a source SDK archive staged from what git tracks, and the SDK tested end to end from its zip and guarded by CI (§152–§157). v0.0.21 (M134–M139) ships the engine prebuilt: a public header boundary declared as CMake file sets and checked header by header, the engine installed and exported as a CMake package found with `find_package(AtomEngine)`, `atom_add_project` working from that package with its compiled shaders, a binary SDK archive built from a drive mapping so no user path is recorded, the same game built from it in about a minute instead of twenty, and a compatibility policy limited to MSVC, the static runtime and the same minor version (§158–§163).
 Each section follows the same shape: **the concept → how AtomEngine does it → where to look in the code**.
 
 > This file lives in `docs/`. It is only updated on request.
@@ -166,9 +166,15 @@ Each section follows the same shape: **the concept → how AtomEngine does it �
 155. [Building a project in its own folder (M130)](#155-building-a-project-in-its-own-folder-m130)
 156. [A source SDK from what git tracks (M131)](#156-a-source-sdk-from-what-git-tracks-m131)
 157. [Tested as a stranger would, guarded by CI, and releasing 0.0.20 (M132–M133)](#157-tested-as-a-stranger-would-guarded-by-ci-and-releasing-0020-m132m133)
-158. [Anatomy of a frame and what it costs](#158-anatomy-of-a-frame-and-what-it-costs)
-159. [Build system and project layout](#159-build-system-and-project-layout)
-160. [Glossary](#160-glossary)
+158. [The public header boundary (v0.0.21, M134)](#158-the-public-header-boundary-v0021-m134)
+159. [Installed and exported: a CMake package (M135)](#159-installed-and-exported-a-cmake-package-m135)
+160. [A project against a package (M136)](#160-a-project-against-a-package-m136)
+161. [The binary SDK archive (M137)](#161-the-binary-sdk-archive-m137)
+162. [Consumers against the package, locally and in CI (M138)](#162-consumers-against-the-package-locally-and-in-ci-m138)
+163. [Releasing 0.0.21 (M139)](#163-releasing-0021-m139)
+164. [Anatomy of a frame and what it costs](#164-anatomy-of-a-frame-and-what-it-costs)
+165. [Build system and project layout](#165-build-system-and-project-layout)
+166. [Glossary](#166-glossary)
 
 ---
 
@@ -3994,7 +4000,146 @@ A guard that can't fail proves nothing (§121), so it was tried once with the en
 
 ---
 
-## 158. Anatomy of a frame and what it costs
+## 158. The public header boundary (v0.0.21, M134)
+
+**Concept: a library's interface is a list of headers.** v0.0.20's source SDK compiled the engine inside every game: 8–16 minutes per configuration (§157). v0.0.21 ships it prebuilt (ADR-015). A prebuilt library can only be used through the headers it publishes. So the first question is which headers those are. Until now the answer was "the whole source folder": the engine's include directory was `Engine/`, so a game could include a GPU backend's internals by accident.
+
+**Concept: a CMake file set.** `target_sources(AtomEngine PUBLIC FILE_SET HEADERS BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR} FILES ...)` does three jobs with one list:
+- it adds the include directory for the build (`BASE_DIRS`), so the old PUBLIC include line went;
+- `install(TARGETS ... FILE_SET HEADERS)` later copies exactly those files, keeping their paths below the base;
+- the list can be read back (the `HEADER_SET` property), so a test can walk it.
+
+The files did not move: the boundary is a declaration, not a folder. Engine publishes 39 headers. Seven that games already used had never been listed at all (`DevSwitch.h`, `SlotMap.h`, `AssetLog.h`, `Synth.h`, `SynthStream.h`, `PerfOverlay.h`, `GPUDevice.h`). `Renderer/GpuResources.h` and `Renderer/Shader.h` became private. Framework publishes 41 headers and keeps `World/LiveEffects.h` private.
+
+**Concept: a private dependency that leaks through a header.** Framework linked nlohmann_json PRIVATE, but the public `Level/JsonText.h` includes it. That worked inside the repository, where the include path happened to be visible. A consumer of the package would fail with C1083. The rule: if a public header includes it, the dependency is PUBLIC.
+
+**Concept: each header compiles alone.** `Tests/SDK/PublicHeaders.cmake` (`atom_add_public_header_tests`) guards the boundary in two ways:
+- **at configure time**, it scans each public header's `#include` lines and stops with FATAL if one names a private header;
+- **at build time**, it generates one `.cpp` per header that includes it twice (self-contained, and guarded against double inclusion) and builds them all into `AtomSdkTests` (`Unit.sdk`), which checks at least 80 headers were counted.
+
+Both were tried once on purpose: `Texture.h` including `Shader.h` stopped the configure, and JSON made PRIVATE again gave C1083.
+
+**Code.** `Engine/CMakeLists.txt`, `Framework/CMakeLists.txt`, `Tests/SDK/PublicHeaders.cmake`, `Tests/SDK/PublicHeadersTests.cpp`.
+
+---
+
+## 159. Installed and exported: a CMake package (M135)
+
+**Concept: install, export, find.** A CMake *package* is a folder another project finds with `find_package(AtomEngine CONFIG)`. It holds:
+- the headers and libraries (`install(TARGETS AtomEngine AtomFramework AtomProfile EXPORT AtomEngineTargets ...)`);
+- a generated *targets file* (`install(EXPORT ... NAMESPACE Atom::)`) that recreates each library as an imported target: its file per configuration, include directories, defines and links;
+- `AtomEngineConfig.cmake`, made from a template by `configure_package_config_file`, which finds the dependencies, then includes the targets file;
+- a version file (`write_basic_package_version_file`).
+
+The layout is `include/atom/{Engine,Framework}`, `lib/` and `lib/cmake/AtomEngine/`. The option is `ATOM_INSTALL_SDK` (off by default).
+
+**Concept: build and install interfaces.** An include path that is right in the source tree is wrong after installation. The generator expressions `$<BUILD_INTERFACE:...>` and `$<INSTALL_INTERFACE:include/atom/Engine>` give one path to each (AtomProfile uses them; the file sets handle the rest).
+
+**Concept: the dependencies have to be in the package too.** A static library carries its links forward: even PRIVATE ones appear in the export as `$<LINK_ONLY:...>`. So SDL3, glm and nlohmann_json are installed by their own rules (`SDL_INSTALL`, `GLM_BUILD_INSTALL`, `JSON_Install`), and the config calls `find_dependency` for each.
+
+**Bug: an option that ignored its variable (CMP0077).** The export failed: "requires target glm that is not in any export set". glm's `option(GLM_BUILD_INSTALL ...)` ran under an old policy, where `option()` overwrote the plain variable set for it. `CMAKE_POLICY_DEFAULT_CMP0077 NEW` makes `option()` respect an existing variable. glm also became header-only (`GLM_BUILD_LIBRARY OFF`), so it has no library to install.
+
+**Concept: Debug and Release side by side.** `DEBUG_POSTFIX d` names the Debug libraries `AtomEngined.lib`; installing both configurations into one prefix leaves one targets file per configuration, and CMake picks the right one. The aliases `Atom::Engine` and `Atom::Framework` exist inside the tree too, so a game's CMake reads the same whether the engine is a subproject or a package.
+
+**Concept: version compatibility.** `SameMinorVersion`: a game that asks for 0.0 accepts any 0.0.x, but a request for 0.1 is refused (tried). In 0.x, minors may break.
+
+A scratch consumer found the installed package and built and ran in both configurations in 84 s.
+
+**Code.** `cmake/AtomInstall.cmake`, `cmake/AtomEngineConfig.cmake.in`, root `CMakeLists.txt`.
+
+---
+
+## 160. A project against a package (M136)
+
+**Concept: the package carries the project functions.** A game calls `atom_add_project` (§153). From a package, that function must still work, so `AtomProject.cmake` and `AtomApps.cmake` are installed beside the config, and the config includes them. It also sets the paths the functions used to take from the source tree:
+- `ATOM_PACKAGE_DIR`;
+- `ATOM_SHADER_OUTPUT_DIR`, `share/atom/shaders/$<CONFIG>`;
+- `ATOM_CONTENT_DIR`, `share/atom/Content`.
+
+**Concept: shaders are build products.** A game against the package has no `dxc` and no shader sources: the compiled `.dxil` files are installed per configuration (Debug shaders carry debug info) and copied next to the game's executable. Installing needs the `AtomShaders` target, so the install script stops with FATAL without it.
+
+**Concept: one runtime per program (/MT vs /MTd).** The engine links the C++ runtime statically (§84). Every object in one executable must use the same one, or the linker stops with LNK2038 ("mismatch detected for RuntimeLibrary"). The config sets `ATOM_MSVC_RUNTIME`, and stops at configure if the game already chose a different `CMAKE_MSVC_RUNTIME_LIBRARY`: one clear message instead of a page of link errors (the mismatch was tried once).
+
+**Concept: one template, two kinds of engine.** A new project's `CMakeLists.txt` checks what `ATOM_ENGINE_DIR` points to:
+1. a package (`lib/cmake/AtomEngine/AtomEngineConfig.cmake` exists): `find_package(AtomEngine CONFIG REQUIRED PATHS ... NO_DEFAULT_PATH)`;
+2. a source tree (`cmake/AtomProject.cmake` exists): `add_subdirectory`, as in v0.0.20;
+3. neither: FATAL, naming the path.
+
+`NO_DEFAULT_PATH` keeps CMake from finding some other installed engine. `AtomProjectTool --engine` accepts either kind.
+
+The result: HelloAtom against the package built and ran its scenario in Debug and Release in **95 s**. The same game from the source SDK took 971 s.
+
+**Code.** `cmake/AtomProject.cmake`, `cmake/AtomApps.cmake`, `Project/Project/ProjectCreator.cpp`, `Tools/ProjectTool/Main.cpp`.
+
+---
+
+## 161. The binary SDK archive (M137)
+
+**Concept: a tool that knows where it is installed.** In the binary SDK, `bin/AtomProjectTool.exe` should create projects that point at that SDK, wherever it was extracted. `AtomProject::InstalledSdkRoot()` asks Windows for the running executable's path (`GetModuleFileNameW`) and checks for `../lib/cmake/AtomEngine/AtomEngineConfig.cmake`. If it's there, that folder is the default engine; otherwise the build's recorded source path is used. `AtomLevelCheck` does the same and reads `share/atom/Content`. Under `ATOM_INSTALL_SDK` the tools record no build path at all.
+
+**Concept: building the archive.** `pwsh Tools/Dist/sdk.ps1 -Binary`:
+1. configures a fresh `build-sdk` with the install, shaders and tools on, and the examples, tests and workspace off;
+2. builds and installs Debug, then Release (with the two tools);
+3. adds the licences (`licenses/<name>`), `LICENSE.txt`, the CHANGELOG, the docs, a HelloAtom sample and an `SDK-README.txt`;
+4. verifies, then zips `AtomSDK-v<version>-win64.zip` with the commit's time.
+
+**Bug: the user's folder inside the binaries.** The first archive named the builder's user folder in 14 files: PDB paths in the tools and libraries, `__FILE__` strings, and the Debug shaders' debug info. A compiler writes the paths it was given. The fix is not to give it that path: the script maps the repository to a free drive letter with `subst` and builds from there (removed in a `finally`). The binaries now say `Z:\...`.
+
+**Concept: verify the binary artefact.** `verify-sdk.ps1 -Binary` checks:
+- the required files, the `.dxil` shaders for each configuration and every licence;
+- no private headers, sources, `bin/*.pdb` or the workspace;
+- every file, read as Latin-1 and as UTF-16, contains no `Users\<name>\`;
+- a probe project finds the package with `find_package`;
+- `bin/AtomProjectTool.exe create` writes presets that name the SDK.
+
+**Size.** 763 files, 194.6 MB, **35.5 MB zipped**. Most of it is four libraries: AtomFramework 60.7 MB, AtomFrameworkd 65.9, AtomEngine 25.8, AtomEngined 27.7. Static libraries hold every object with its debug info; the zip shrinks them well.
+
+**Bug: a crash on a file no rule knew.** The untracked `build-sdk/` (1,052 files) made `check.ps1 -Level changed` crash with "cannot index into a null array". After a failed `-match`, PowerShell's `$Matches` keeps the *previous* result or is null, and the script read it anyway. The fix: an unmapped file takes the fallback, and `$Matches` is read only right after a successful match. `/build-sdk/` was also added to `.gitignore`.
+
+**Code.** `Project/Project/InstalledSdk.{h,cpp}`, `Tools/Dist/sdk.ps1`, `Tools/Dist/verify-sdk.ps1`, `Tools/Dist/SDK-README-binary.txt.in`, `Tools/Dev/check.ps1`.
+
+---
+
+## 162. Consumers against the package, locally and in CI (M138)
+
+**Concept: one test, two modes.** `Tests/SDK/ConsumerBuilds.cmake` takes `MODE=source|package`:
+- **source** is §157's test: the engine as a subproject;
+- **package** configures the engine with the install options in a scratch folder, builds and installs each configuration into a prefix, then builds the consumer against it with `find_package`, and runs it.
+
+The consumer prints which kind of engine it found, and the test checks that line, so a package test can't pass by quietly using the source. In package mode it also checks the shaders were copied. The test is `SDK.consumer_package` (label `configure;sdk`, one-hour timeout).
+
+**Concept: guarded in CI.** A new job, `sdk-package-consumer` (Windows, 90 minutes), runs the package mode. Together with `sdk-consumer`, CI now checks both ways a game can use the engine.
+
+**Concept: the zip test, binary.** `test-sdk.ps1 -Binary` extracts the `win64` zip, uses its `bin/AtomProjectTool.exe` (nothing to build), creates MyGame, turns it into the `samples/HelloAtom` sample, and builds and runs it in Debug and Release. It also checks that `CMakeCache.txt` has `AtomEngine_DIR`, proof the package was found. It passed in **75 s**.
+
+The workspace's Build needed no change: it runs the project's own presets, whichever engine they point to. That was checked by reading the code, not by a run.
+
+**Code.** `Tests/SDK/ConsumerBuilds.cmake`, `Tests/SDK/Consumer/CMakeLists.txt`, `.github/workflows/ci.yml` (`sdk-package-consumer`), `Tools/Dist/test-sdk.ps1`.
+
+---
+
+## 163. Releasing 0.0.21 (M139)
+
+**The compatibility policy (ADR-015).** A static C++ library is not a stable binary interface: class layouts, name mangling and the runtime all have to match. The SDK promises only this:
+- MSVC on win64;
+- the static runtime (/MT, /MTd), checked at configure time;
+- the same minor version (`SameMinorVersion`).
+
+`SDL3.dll` is shared and ships with the game. Anything wider (other compilers, a C interface, DLLs) was rejected as cost without a user.
+
+**Releasing 0.0.21.**
+- `check.ps1 -Level full`: 51/51 in Debug and Release (2.5 h), including `SDK.consumer_builds` (1,156 s) and `SDK.consumer_package` (1,209 s).
+- **Packages:** Demo 17.2 MB, Drift 1.8 MB.
+- **Source SDK:** 11.9 MB zip; `test-sdk.ps1` PASS in 1,345 s.
+- **Binary SDK:** 35.6 MB zip, verified; `test-sdk.ps1 -Binary` PASS in **63 s**.
+- The CI configure and the privacy check passed.
+- **Not done:** the two CI SDK jobs have not yet run on GitHub.
+
+**Code.** `docs/Architecture.md` (ADR-015), `docs/Getting-Started.md` §7, `README.md`, `CHANGELOG.md` 0.0.21.
+
+---
+
+## 164. Anatomy of a frame and what it costs
 
 Measured in Release, vsync off, looking down the street, 1280×720, Iris Xe (laptop numbers — expect ±10 % noise):
 
@@ -4041,13 +4186,13 @@ Takeaways: the shadow pass is the biggest single cost; screen-space math (fog, p
 
 ---
 
-## 159. Build system and project layout
+## 165. Build system and project layout
 
 - **CMake** 3.26+, C++20. Targets (v0.0.14, §104): `AtomEngine` (static lib), `AtomFramework` (what every app shares), `ShowcaseLib` and `Showcase` (§105), `DemoLib` and `Demo` (the demo, `Games/Demo`), `DriftLib` and `Drift` (§96), `HelloAtom` (§111), `ArenaLib` and `AtomArena` (§113), `AtomProfile` (the profiling switch, §114), `AtomShaders` (custom target compiling HLSL). Since v0.0.19 the tools, which no game links (§144): `AtomAuthoring` (LevelCheck, the inspector, `ScenePreview`), `AtomProject` (descriptors, creation, discovery; no GPU), `AtomWorkspaceUI` (the ImGui host, recent projects, `ProcessRunner`, the Console's parsing), and the programs `AtomWorkspace`, `AtomProjectTool`, `AtomLevelCheck`; a configure-time guard keeps `imgui` out of the runtime. The apps live under `Apps/` by purpose (§127). **CPU tests** (v0.0.16, §123): one doctest executable per owner — `AtomEngineTests`, `AtomFrameworkTests`, `AtomContentTests`, `DemoTests`, `DriftTests`, `ShowcaseTests`, `ArenaTests` — declared with `atom_add_tests` and run as `Unit.<owner>` and `Content.<owner>`; `AtomTests` builds them all. **Scenarios** (§125): each app registers its `Scenarios/*.atomtest` (and runs of its command line) as `Scenario.<owner>.<name>` with `atom_add_scenarios` / `atom_add_scenario`, labels `scenario`, the owner and, for one short run per app, `smoke`. Both helpers are in `cmake/AtomTesting.cmake`.
 - **Dependencies as git submodules, pinned**: SDL 3.4.18, GLM 1.0.1, cgltf v1.15, stb, nlohmann/json 3.12.0, doctest 2.5.3, Dear ImGui 1.92.9-docking (built as the `imgui` static library with its SDL3 and SDL_GPU backends; linked only by the workspace since v0.0.19).
-- **Build options** (§71): `ATOM_BUILD_GAME` (the apps, shaders and scenarios; off, no `dxc` needed, and still the libraries, unit tests and HelloAtom), `ATOM_BUILD_TESTS`, `ATOM_BUILD_PRESENTATION_PROBE` (`PresentationProbe` and `SwapchainMatrix`, §83), `ATOM_DISTRIBUTION` (the windowed player build, §85), `ATOM_TRACE` (the built-in tracer, §114; refused with `ATOM_DISTRIBUTION`), `ATOM_EXAMPLE_APPS` (the bundled apps; `ATOM_EXAMPLE_DIRS` lists them); since v0.0.20 (§152) `ATOM_BUILD_SHADERS`, `ATOM_BUILD_TOOLS`, `ATOM_BUILD_WORKSPACE`, with the examples and tests defaulting to on only when the engine is the top-level project (`ATOM_PROJECTS_DIR` and discovery were retired, §154). Release builds also write a PDB, kept in the build folder (§118). The demo's runtime asset payload is the folder list in `Apps/Games/Demo/CMakeLists.txt` (§73); shared folders come from `Content/`, split into shipped and development-only folders (§86). The C++ runtime is linked statically (§84). CMake 3.26 or later.
+- **Build options** (§71): `ATOM_BUILD_GAME` (the apps, shaders and scenarios; off, no `dxc` needed, and still the libraries, unit tests and HelloAtom), `ATOM_BUILD_TESTS`, `ATOM_BUILD_PRESENTATION_PROBE` (`PresentationProbe` and `SwapchainMatrix`, §83), `ATOM_DISTRIBUTION` (the windowed player build, §85), `ATOM_TRACE` (the built-in tracer, §114; refused with `ATOM_DISTRIBUTION`), `ATOM_EXAMPLE_APPS` (the bundled apps; `ATOM_EXAMPLE_DIRS` lists them); since v0.0.20 (§152) `ATOM_BUILD_SHADERS`, `ATOM_BUILD_TOOLS`, `ATOM_BUILD_WORKSPACE`, with the examples and tests defaulting to on only when the engine is the top-level project (`ATOM_PROJECTS_DIR` and discovery were retired, §154); since v0.0.21 `ATOM_INSTALL_SDK` (install rules and the exported package, §159). Release builds also write a PDB, kept in the build folder (§118). The demo's runtime asset payload is the folder list in `Apps/Games/Demo/CMakeLists.txt` (§73); shared folders come from `Content/`, split into shipped and development-only folders (§86). The C++ runtime is linked statically (§84). CMake 3.26 or later.
 - **Distribution** (§86): `pwsh Tools/Dist/package.ps1 [-Game Demo|Drift]` builds `build-dist/`, stages `Dist/<Game>/` with `cmake --install --component <Game>`, verifies it, smoke-runs it (refusing a build whose log doesn't say "Developer switches: off", §101, §151) and zips `Dist/<Game>-v<version>-win64.zip`. A distribution build defines `ATOM_DEV_TOOLS=0`.
-- **CI** (§72, §87): `.github/workflows/ci.yml`, on pull requests and pushes to master: the CPU tests (`ctest -L cpu`), HelloAtom's compile (§111), the package check for both games (no artifact kept), and since v0.0.20 an external game built in Debug and Release (`sdk-consumer`, §157); without the game no scenario is registered. **Validation** (§75, §100, §125): `Tools/Dev/check.ps1 -Level changed` per milestone — the owners a change touches, from `Tools/Dev/changed.psd1`, and only their test targets and apps built — and `-Level full` once per version.
+- **CI** (§72, §87): `.github/workflows/ci.yml`, on pull requests and pushes to master: the CPU tests (`ctest -L cpu`), HelloAtom's compile (§111), the package check for both games (no artifact kept), and since v0.0.20 an external game built in Debug and Release (`sdk-consumer`, §157), and since v0.0.21 the same against an installed package (`sdk-package-consumer`, §162); without the game no scenario is registered. **Validation** (§75, §100, §125): `Tools/Dev/check.ps1 -Level changed` per milestone — the owners a change touches, from `Tools/Dev/changed.psd1`, and only their test targets and apps built — and `-Level full` once per version.
 - **Shader variants** (§69, §98): `BasicRain.frag` and `BasicToon.frag` include `Basic.frag` with a define; a change to `Basic.frag` rebuilds all three. Write float literals with `f` (§102).
 - **Version**: `project(VERSION …)` in CMake becomes `ATOM_VERSION`, shown in the log and the window title.
 - Each app runs from its own folder, `bin/<Config>/<app>/` (v0.0.16, §126): `atom_app_payload` (`cmake/AtomApps.cmake`) copies after each build its `SDL3.dll`, the engine's shaders (compiled once into `bin/<Config>/shaders/`) and the folders it declares — its `Assets/` to `Assets/<App>/`, the `Content/` folders it uses to `Assets/` (§104). The test executables stay in `bin/<Config>/`.
@@ -4065,6 +4210,7 @@ Takeaways: the shadow pass is the biggest single cost; screen-space math (fog, p
 - **Demo vertical** (v0.0.18, §137–§142): Blender units `coast` and `shore` (`export.ps1 -Only coast|shore`); the demo's progress in `save.json` beside `settings.json` (`--no-save`, `--reset-save`; scripted runs use `out/test_save.json`); voices in `Assets/Data/voices.json`; third-party models and their credits in `Apps/Games/Demo/Assets/ThirdParty/` (shipped). Scenarios `ride_to_shore`, `save_continue`.
 - **Atom Workspace** (v0.0.19, §144–§151): `build/bin/<config>/AtomWorkspace/AtomWorkspace.exe [--project <descriptor> [--level <name>]] [--test <folder>]`; layout and recent projects in `%APPDATA%\AtomEngine\Workspace\`; `ATOM_WORKSPACE_VIEWPORTS=0` keeps panels inside the window. Projects: `AtomProjectTool create --workspace <folder> --name <Name>`; `AtomLevelCheck --project <descriptor>`. Tests `AtomProjectTests`, `AtomWorkspaceTests`, `Project.empty_configures` (label `configure`), `Scenario.workspace.workspace_self_test`, `hello_scene_target`; the harness's `set scene_target <w>x<h>|off`.
 - **Projects and the SDK** (v0.0.20, §152–§157): `AtomProjectTool create --in <folder> --name <Name> [--engine <dir> | --no-engine]`; in the project, `cmake --preset atom` then `cmake --build build --config <config>`; its CMake calls `atom_add_project([MANIFEST <file>] [CONTENT <folder>...])` (`cmake/AtomProject.cmake`). `pwsh Tools/Dist/sdk.ps1` makes `Dist/AtomSDK-v<version>-src.zip` (`verify-sdk.ps1` checks it), `test-sdk.ps1` builds a game from it. Tests `SDK.consumer_builds` (`configure`, also in CI), `SDK.read_project` (`cpu`), `Scenario.workspace.workspace_project_build`.
+- **The binary SDK** (v0.0.21, §158–§163): `pwsh Tools/Dist/sdk.ps1 -Binary` makes `Dist/AtomSDK-v<version>-win64.zip` (`verify-sdk.ps1 -Binary`, `test-sdk.ps1 -Binary`); its layout is `include/atom/`, `lib/` (Debug with a `d` suffix), `lib/cmake/AtomEngine/`, `share/atom/{shaders/<config>,Content}`, `bin/` (`AtomProjectTool`, `AtomLevelCheck`, `SDL3.dll`), `samples/HelloAtom`, `licenses/`. A game finds it with `find_package(AtomEngine CONFIG REQUIRED)` and links `Atom::Engine`, `Atom::Framework`. Tests `Unit.sdk` (each public header alone), `SDK.consumer_package` (`configure`, also in CI).
 - **Running tests**: `ctest --test-dir build -C Release` (all), `-L cpu` (the CPU tests, no GPU), `-L scenario` (in-game), `-L smoke` (one short run per app), `-L <owner>` (one owner's: `engine`, `framework`, `content`, `project`, `workspace`, `demo`, `drift`, `showcase`, `hello`, `arena`); `<target> -ts=benchmark` runs a target's timing comparisons by hand (§121).
 
 ```
@@ -4108,7 +4254,8 @@ Tools/Perf/  ab.ps1 (build A/B, hang guard), latency.ps1 (input latency: Engine 
 Tools/Dev/  check.ps1 (validation: changed, quick, feature, full), changed.psd1 (its table),
             doctor.ps1, privacy.ps1, common.ps1
 Tools/Dist/  package.ps1 (the package), verify.ps1 (its check);
-             sdk.ps1, verify-sdk.ps1, test-sdk.ps1 (the source SDK, v0.0.20)
+             sdk.ps1, verify-sdk.ps1, test-sdk.ps1 (the source SDK, v0.0.20;
+             -Binary: the binary SDK, v0.0.21)
 Tools/PresentationProbe/  PresentationProbe (SDL or raw D3D12, window moves),
                           SwapchainMatrix (every swapchain kind, D3D11/D3D12, every adapter)
 Tools/Blender/  kit + street + levels + city + night + pachinko + lab + lint
@@ -4119,7 +4266,8 @@ docs/    this manual, Architecture.md, Features.md, Getting-Started.md
 Tests/   the CPU tests of what isn't an app's: Engine/, Framework/, Content/, Project/, Workspace/;
          Support/ (TestMain, TestAssets, LevelChecks); SDK/ (the consumer game, descriptor rules)
 cmake/   AtomTesting.cmake (atom_add_tests, atom_add_scenario[s]), AtomApps.cmake (atom_app_payload),
-         AtomProject.cmake (atom_read_project, atom_add_project)
+         AtomProject.cmake (atom_read_project, atom_add_project),
+         AtomInstall.cmake + AtomEngineConfig.cmake.in (the package, v0.0.21)
 external/ SDL glm cgltf stb json doctest imgui
 ```
 
@@ -4137,7 +4285,7 @@ external/ SDL glm cgltf stb json doctest imgui
 
 ---
 
-## 160. Glossary
+## 166. Glossary
 
 - **AABB** — axis-aligned bounding box (min/max corners).
 - **ACES** — a film-industry colour standard; its filmic tonemapping curve is widely approximated in games.
@@ -4426,4 +4574,13 @@ external/ SDL glm cgltf stb json doctest imgui
 - **Process isolation** — running a tool as a separate program so its failures stay its own (§150).
 - **Self-test** — a program driving itself through its own functions and reporting the result as an exit code (§151).
 - **Temp-and-rename** — writing a whole result in a temporary place and renaming it into position, so others see none or all of it (§145).
+- **ABI (application binary interface)** — what compiled code must agree on to link and run together: layouts, name mangling, calling conventions, the runtime; C++ has no stable one across compilers (§163).
+- **CMake package (config package)** — an installed folder with a `<Name>Config.cmake` that `find_package(<Name> CONFIG)` loads to recreate a library's targets (§159).
+- **Exported / imported target** — a target written out by `install(EXPORT)` and recreated in another project with the same usage requirements, pointing at installed files (§159).
+- **File set (CMake)** — a named list of a target's files with base folders; for headers it gives the include path and the install rule at once (§158).
+- **LNK2038** — MSVC's link error when objects were compiled for different runtime libraries (/MT vs /MTd vs /MD) (§160).
+- **Public header boundary** — the headers a library promises to consumers; everything else may change without notice (§158).
+- **Self-contained header** — a header that compiles on its own as the first include of a file (§158).
+- **subst** — a Windows command mapping a drive letter to a folder; used so builds record `Z:\` instead of the user's path (§161).
+- **Version compatibility (SameMinorVersion)** — the rule a package's version file applies to a request: here, same major and minor (§159).
 - **Windows device name** — `CON`, `NUL`, `COM1`… reserved by Windows, refused as a file or folder name with any extension (§145).
