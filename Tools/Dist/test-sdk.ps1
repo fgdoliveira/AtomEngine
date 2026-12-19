@@ -13,9 +13,15 @@
 #   5. configures it through its preset, builds each configuration, and
 #      runs it there with HelloAtom's smoke scenario (exit 0, GPU needed).
 # Minutes: the engine compiles inside the game, once per configuration.
+#
+# v0.0.21 (M138): -Binary tests the binary SDK (AtomSDK-v<version>-win64.zip,
+# sdk.ps1 -Binary) the same way: its own bin/AtomProjectTool.exe makes the
+# game (nothing is built first), HelloAtom comes from its samples/, and the
+# game finds the engine as a package - it compiles only its own code.
 param(
     [string]$Zip = "",
-    [string[]]$Configs = @("Debug", "Release")
+    [string[]]$Configs = @("Debug", "Release"),
+    [switch]$Binary
 )
 $ErrorActionPreference = "Stop"
 $started = Get-Date
@@ -25,8 +31,9 @@ Set-Location $root
 $cmake = Find-DevTool "cmake"
 if (-not $cmake) { throw "cmake not found: run Tools/Dev/doctor.ps1" }
 if (-not $Zip) {
-    $Zip = Get-ChildItem Dist -Filter "AtomSDK-v*-src.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
-    if (-not $Zip) { throw "no SDK zip in Dist/: run Tools/Dist/sdk.ps1 first" }
+    $kind = if ($Binary) { "win64" } else { "src" }
+    $Zip = Get-ChildItem Dist -Filter "AtomSDK-v*-$kind.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+    if (-not $Zip) { throw "no AtomSDK-v*-$kind.zip in Dist/: run Tools/Dist/sdk.ps1$(if ($Binary) { ' -Binary' }) first" }
 }
 $Configs = @($Configs | ForEach-Object { $_ -split "," } | Where-Object { $_ })
 
@@ -48,13 +55,19 @@ New-Item -ItemType Directory -Force $extracted, $games | Out-Null
 
 Step "extract $(Split-Path $Zip -Leaf)" { & $cmake -E chdir $extracted $cmake -E tar xf $Zip }
 $sdk = (Get-ChildItem $extracted -Directory | Select-Object -First 1).FullName
-$hello = Join-Path $sdk "Apps/Samples/HelloAtom"
-
-# 2. The SDK's own tool (its engine root is the extracted folder).
-$toolBuild = Join-Path $work "sdk build"
-Step "configure the SDK (its tools)" { & $cmake -S $sdk -B $toolBuild -DATOM_BUILD_SHADERS=OFF -DATOM_EXAMPLE_APPS=OFF }
-Step "build AtomProjectTool" { & $cmake --build $toolBuild --config Release --target AtomProjectTool }
-$tool = Join-Path $toolBuild "bin/Release/AtomProjectTool.exe"
+if ($Binary) {
+    # 2. The binary SDK's tool, as shipped: it finds the SDK it sits in.
+    $hello = Join-Path $sdk "samples/HelloAtom"
+    $tool = Join-Path $sdk "bin/AtomProjectTool.exe"
+}
+else {
+    $hello = Join-Path $sdk "Apps/Samples/HelloAtom"
+    # 2. The SDK's own tool (its engine root is the extracted folder).
+    $toolBuild = Join-Path $work "sdk build"
+    Step "configure the SDK (its tools)" { & $cmake -S $sdk -B $toolBuild -DATOM_BUILD_SHADERS=OFF -DATOM_EXAMPLE_APPS=OFF }
+    Step "build AtomProjectTool" { & $cmake --build $toolBuild --config Release --target AtomProjectTool }
+    $tool = Join-Path $toolBuild "bin/Release/AtomProjectTool.exe"
+}
 
 # 3. A game in its own folder.
 Step "create MyGame" { & $tool create --in $games --name MyGame }
@@ -72,6 +85,9 @@ Set-Content -LiteralPath $cmakeLists -Value (Get-Content $cmakeLists -Raw).Repla
 
 # 5. Its own build, through its preset; each configuration built and run.
 Step "configure MyGame (cmake --preset atom)" { & $cmake -E chdir $game $cmake --preset atom }
+if ($Binary -and (Get-Content (Join-Path $game "build/CMakeCache.txt") -Raw) -notmatch "AtomEngine_DIR:PATH=") {
+    Write-Host "FAILED: MyGame didn't find the binary SDK as a package" -ForegroundColor Red; exit 1
+}
 foreach ($config in $Configs) {
     Step "build MyGame ($config)" { & $cmake --build (Join-Path $game "build") --config $config --target MyGame --parallel }
     $folder = Join-Path $game "build/bin/$config/MyGame"

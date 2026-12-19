@@ -36,7 +36,9 @@ function(atom_add_tests target)
     set(has_unit OFF)
     set(has_content OFF)
     foreach(source IN LISTS ARG_SOURCES)
-        if(NOT source MATCHES "\\.cpp$")
+        # A generated source (an absolute path in the build tree, M134) holds
+        # no test cases.
+        if(NOT source MATCHES "\\.cpp$" OR IS_ABSOLUTE "${source}")
             continue()
         endif()
         file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/${source}" suite REGEX "TEST_SUITE_BEGIN\\(\"content\"\\)")

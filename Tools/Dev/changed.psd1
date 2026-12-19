@@ -5,7 +5,8 @@
 #   Tests      owners whose CPU tests to build and run (Unit.<owner>,
 #              Content.<owner>, and since M112 LevelCheck.<owner> - their
 #              levels through AtomLevelCheck): engine, framework, content,
-#              demo, drift, showcase, hello, arena
+#              demo, drift, showcase, hello, arena; sdk (M134: the public
+#              headers, owed by every engine and framework change)
 #   Smoke      $true: every app's smoke scenario (ctest -L smoke) - what an
 #              engine or framework change owes every app
 #   Scenarios  scenarios by <owner>.<name> (Scenario.<owner>.<name> in ctest)
@@ -19,7 +20,8 @@
     # Owner -> its CPU test target; app owner -> the executable its scenarios run.
     TestTargets = @{ engine = 'AtomEngineTests'; framework = 'AtomFrameworkTests'; content = 'AtomContentTests'
                      demo = 'DemoTests'; drift = 'DriftTests'; showcase = 'ShowcaseTests'; arena = 'ArenaTests'
-                     project = 'AtomProjectTests'; workspace = 'AtomWorkspaceTests' }
+                     project = 'AtomProjectTests'; workspace = 'AtomWorkspaceTests'
+                     sdk = 'AtomSdkTests' }
     Apps = @{ demo = 'Demo'; drift = 'Drift'; showcase = 'Showcase'; hello = 'HelloAtom'; arena = 'AtomArena'
              workspace = 'AtomWorkspace' }
 
@@ -47,25 +49,25 @@
         # The engine: its tests and the framework's (built on it), and every
         # app's smoke run. Where a subsystem has an app's checks of its own,
         # those too.
-        @{ Pattern = '^(Engine/Core/(Trace|Profile)|Tests/Engine/TraceTests)'; Tests = @('engine'); Scenarios = @('arena.arena_smoke') } # M96: the tracer
-        @{ Pattern = '^Engine/Assets/'; Tests = @('engine', 'framework', 'content', 'demo', 'showcase'); Smoke = $true; Scenarios = @('showcase.showcase_lab') } # the apps' content tests load models
-        @{ Pattern = '^Engine/Physics/'; Tests = @('engine', 'framework', 'demo'); Smoke = $true } # the demo's collision meshes
-        @{ Pattern = '^Engine/Audio/'; Tests = @('engine', 'framework', 'drift', 'showcase'); Smoke = $true } # DRIFT's music, the booth's synth
-        @{ Pattern = '^(Engine/Renderer/|Shaders/)'; Tests = @('engine', 'framework'); Smoke = $true; Scenarios = @('demo.quality_tiers') }
-        @{ Pattern = '^Engine/Debug/'; Tests = @('engine', 'framework'); Smoke = $true; Scenarios = @('demo.diagnostics', 'showcase.showcase_benchmark') } # the F1 overlay
+        @{ Pattern = '^(Engine/Core/(Trace|Profile)|Tests/Engine/TraceTests)'; Tests = @('sdk', 'engine'); Scenarios = @('arena.arena_smoke') } # M96: the tracer
+        @{ Pattern = '^Engine/Assets/'; Tests = @('sdk', 'engine', 'framework', 'content', 'demo', 'showcase'); Smoke = $true; Scenarios = @('showcase.showcase_lab') } # the apps' content tests load models
+        @{ Pattern = '^Engine/Physics/'; Tests = @('sdk', 'engine', 'framework', 'demo'); Smoke = $true } # the demo's collision meshes
+        @{ Pattern = '^Engine/Audio/'; Tests = @('sdk', 'engine', 'framework', 'drift', 'showcase'); Smoke = $true } # DRIFT's music, the booth's synth
+        @{ Pattern = '^(Engine/Renderer/|Shaders/)'; Tests = @('sdk', 'engine', 'framework'); Smoke = $true; Scenarios = @('demo.quality_tiers') }
+        @{ Pattern = '^Engine/Debug/'; Tests = @('sdk', 'engine', 'framework'); Smoke = $true; Scenarios = @('demo.diagnostics', 'showcase.showcase_benchmark') } # the F1 overlay
 
         # The framework (M85: the world layer; M89: the UI every app shares), by system.
         @{ Pattern = '^Framework/Schemas/'; Tests = @('framework', 'content', 'demo', 'showcase', 'arena') } # the content tests check files against them
-        @{ Pattern = '^Framework/Level/'; Tests = @('framework', 'content', 'demo', 'showcase', 'hello', 'arena'); Smoke = $true; Scenarios = @('demo.hot_reload') }
-        @{ Pattern = '^Framework/Environment/'; Tests = @('framework', 'content'); Smoke = $true; Scenarios = @('demo.environment') }
-        @{ Pattern = '^Framework/Character/'; Tests = @('framework'); Smoke = $true; Scenarios = @('showcase.showcase_lab') }
-        @{ Pattern = '^Framework/Testing/'; Tests = @('framework'); Smoke = $true; Scenarios = @('demo.diagnostics') }
-        @{ Pattern = '^Framework/(UI|Settings)/'; Tests = @('framework'); Smoke = $true; Scenarios = @('demo.save_continue', 'showcase.showcase_benchmark') }
+        @{ Pattern = '^Framework/Level/'; Tests = @('sdk', 'framework', 'content', 'demo', 'showcase', 'hello', 'arena'); Smoke = $true; Scenarios = @('demo.hot_reload') }
+        @{ Pattern = '^Framework/Environment/'; Tests = @('sdk', 'framework', 'content'); Smoke = $true; Scenarios = @('demo.environment') }
+        @{ Pattern = '^Framework/Character/'; Tests = @('sdk', 'framework'); Smoke = $true; Scenarios = @('showcase.showcase_lab') }
+        @{ Pattern = '^Framework/Testing/'; Tests = @('sdk', 'framework'); Smoke = $true; Scenarios = @('demo.diagnostics') }
+        @{ Pattern = '^Framework/(UI|Settings)/'; Tests = @('sdk', 'framework'); Smoke = $true; Scenarios = @('demo.save_continue', 'showcase.showcase_benchmark') }
         # v0.0.19: AtomAuthoring (LevelCheck, the inspection model) - the tools and every owner's level checks.
         @{ Pattern = '^Authoring/'; Tests = @('framework', 'content', 'demo', 'showcase', 'hello', 'arena') }
-        @{ Pattern = '^(Engine/|Framework/)CMakeLists\.txt$'; Tests = @('engine', 'framework', 'content', 'demo', 'drift', 'showcase', 'hello', 'arena'); Smoke = $true; Package = 'Demo' }
-        @{ Pattern = '^Engine/'; Tests = @('engine', 'framework'); Smoke = $true }
-        @{ Pattern = '^Framework/'; Tests = @('framework'); Smoke = $true }
+        @{ Pattern = '^(Engine/|Framework/)CMakeLists\.txt$'; Tests = @('sdk', 'engine', 'framework', 'content', 'demo', 'drift', 'showcase', 'hello', 'arena'); Smoke = $true; Package = 'Demo' }
+        @{ Pattern = '^Engine/'; Tests = @('sdk', 'engine', 'framework'); Smoke = $true }
+        @{ Pattern = '^Framework/'; Tests = @('sdk', 'framework'); Smoke = $true }
 
         # The demo (v0.0.14: Apps/Games/Demo), its package
         @{ Pattern = '^Apps/Games/Demo/(CMakeLists\.txt|README\.txt\.in)$'; Tests = @('demo'); Scenarios = @('demo.street_keeper', 'demo.diagnostics'); Package = 'Demo' }
@@ -93,6 +95,7 @@
         @{ Pattern = '^Tests/Engine/'; Tests = @('engine') }
         @{ Pattern = '^Tests/Framework/'; Tests = @('framework') }
         @{ Pattern = '^Tests/Content/'; Tests = @('content') }
+        @{ Pattern = '^Tests/SDK/(PublicHeaders|.*Tests\.cpp)'; Tests = @('sdk') } # M134: the public header boundary
         # M112: the level check - its tool and every app's levels through it.
         @{ Pattern = '^Tools/LevelCheck/'; Tests = @('framework', 'content', 'demo', 'showcase', 'hello', 'arena') }
         # v0.0.19: the project service and its command line.
@@ -105,7 +108,7 @@
 
         # Packaging and the build: stage and verify a package.
         # v0.0.20: the source SDK's scripts - checked by running them (sdk.ps1 verifies and configures).
-        @{ Pattern = '^Tools/Dist/(sdk|verify-sdk|test-sdk)\.ps1$|^Tools/Dist/SDK-README\.txt\.in$'; Build = $false }
+        @{ Pattern = '^Tools/Dist/(sdk|verify-sdk|test-sdk)\.ps1$|^Tools/Dist/SDK-README(-binary)?\.txt\.in$'; Build = $false }
         @{ Pattern = '^Tools/Dist/'; Package = 'Demo' }
         @{ Pattern = '(^|/)CMakeLists\.txt$'; Tests = @('engine', 'framework', 'content', 'demo', 'drift', 'showcase', 'hello', 'arena'); Smoke = $true; Package = 'Demo' }
 

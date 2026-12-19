@@ -11,7 +11,8 @@
 #
 # A third job (M133) builds a game outside the repository against the
 # engine, in Debug and Release, and runs it (Tests/SDK/ConsumerBuilds.cmake):
-# a change that breaks games made with the SDK turns it red.
+# a change that breaks games made with the SDK turns it red. A fourth (M138)
+# does the same against the engine installed as a package (the binary SDK).
 #
 # What stays local, on a machine with a GPU: the in-game scenarios (each
 # app's Scenarios/; without the game none is registered here) and every
@@ -108,6 +109,26 @@ jobs:
       - name: Configure, build and run a game outside the repository
         shell: pwsh
         run: cmake "-DENGINE=$PWD" "-DWORK=$env:RUNNER_TEMP/sdk consumer" -P Tests/SDK/ConsumerBuilds.cmake
+
+  # v0.0.21 (M138): the same game against the engine installed as a package -
+  # the binary SDK's path. The engine is built (Debug and Release, with its
+  # shaders: dxc from the runner's Windows SDK, as the package job uses) and
+  # installed into a scratch prefix, then the game finds it with
+  # find_package and builds, links and runs without compiling the engine.
+  sdk-package-consumer:
+    name: SDK package consumer (Windows, Debug + Release)
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install the engine as a package, then build and run a game against it
+        shell: pwsh
+        run: cmake "-DENGINE=$PWD" "-DWORK=$env:RUNNER_TEMP/sdk package" -DMODE=package -P Tests/SDK/ConsumerBuilds.cmake
 
   # M69: can a clean machine assemble the distribution? The game and its
   # shaders build here (dxc from the runner's Windows SDK), the package

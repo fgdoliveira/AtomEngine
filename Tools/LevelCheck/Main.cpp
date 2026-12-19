@@ -13,6 +13,7 @@
 //
 // Exit code: 0 no errors (warnings allowed), 1 errors, 2 usage.
 #include "Level/LevelCheck.h"
+#include "Project/InstalledSdk.h"
 #include "Project/ProjectDiscovery.h"
 
 #include <cctype>
@@ -138,6 +139,14 @@ namespace
 int main(int argc, char** argv)
 {
     fs::path root = ATOM_SOURCE_DIR;
+    // v0.0.21 (M137): installed in a binary SDK, the shared content is the
+    // SDK's (share/atom/Content); --root names a source tree instead.
+    fs::path sharedContent;
+    if (const fs::path sdk = AtomProject::InstalledSdkRoot(); !sdk.empty())
+    {
+        root = sdk;
+        sharedContent = sdk / "share" / "atom" / "Content";
+    }
     std::string app, assets, content, project;
     std::vector<std::string> levels;
     bool all = false;
@@ -151,7 +160,11 @@ int main(int argc, char** argv)
         else if (arg == "--project" && hasValue) project = argv[++i];
         else if (arg == "--assets" && hasValue) assets = argv[++i];
         else if (arg == "--content" && hasValue) content = argv[++i];
-        else if (arg == "--root" && hasValue) root = argv[++i];
+        else if (arg == "--root" && hasValue)
+        {
+            root = argv[++i];
+            sharedContent.clear();
+        }
         else if (arg == "--all") all = true;
         else if (arg == "--errors-only") errorsOnly = true;
         else if (arg == "--no-clips") clips = false;
@@ -160,7 +173,7 @@ int main(int argc, char** argv)
     }
     if (content.empty())
     {
-        content = (root / "Content").string();
+        content = (sharedContent.empty() ? root / "Content" : sharedContent).string();
     }
 
     std::size_t errors = 0;

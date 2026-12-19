@@ -18,6 +18,10 @@
 # assets as Assets/<Name>/ and the CONTENT folders. The code finds them as
 # an app does: AssetRoots({ base + ATOM_PROJECT_ASSETS, base + "Assets/" }).
 # Sets ATOM_PROJECT_TARGET in the caller ("" when there's nothing to build).
+#
+# v0.0.21 (M136): the same with an installed package (find_package
+# (AtomEngine)) - it installs this file, and ATOM_CONTENT_DIR names the
+# Content/ it ships.
 
 # Reads and checks a descriptor; sets <prefix>_NAME, _EXECUTABLE, _SOURCE,
 # _ASSETS, _STARTUP_LEVEL and _DIR in the caller. Script-safe (cmake -P):
@@ -95,7 +99,9 @@ function(atom_add_project)
 
     set(target "${project_EXECUTABLE}")
     add_executable(${target} ${sources})
-    target_link_libraries(${target} PRIVATE AtomEngine AtomFramework)
+    # The names both ways of having the engine give (M135): built below the
+    # project, or found as an installed package.
+    target_link_libraries(${target} PRIVATE Atom::Engine Atom::Framework)
     target_compile_definitions(${target} PRIVATE ATOM_PROJECT_ASSETS="Assets/${project_NAME}/")
 
     set(copies "${project_DIR}/${project_ASSETS}" "Assets/${project_NAME}")

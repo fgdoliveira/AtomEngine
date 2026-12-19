@@ -5,8 +5,10 @@
 //
 // v0.0.20 (M129): the project is made in <folder>/<Name>/, anywhere, and
 // owns its build. --engine names the engine for its CMakeUserPresets.json
-// (default: the engine this tool was built from); --no-engine writes none.
+// (default: the engine this tool was built from; v0.0.21, M137: in a
+// binary SDK, that SDK); --no-engine writes none.
 // Exit codes: 0 created, 1 refused (the reason is printed), 2 usage.
+#include "Project/InstalledSdk.h"
 #include "Project/ProjectCreator.h"
 
 #include <filesystem>
@@ -33,7 +35,10 @@ int main(int argc, char** argv)
     }
     AtomProject::CreateRequest request;
     request.engineVersion = ATOM_VERSION;
-    request.engineDir = ATOM_ENGINE_ROOT_DIR; // the engine this tool was built from
+    // The engine this tool came with: the binary SDK it's installed in
+    // (v0.0.21, M137), or the source tree it was built from.
+    const std::filesystem::path sdk = AtomProject::InstalledSdkRoot();
+    request.engineDir = sdk.empty() ? std::string(ATOM_ENGINE_ROOT_DIR) : sdk.string();
     for (int i = 2; i < argc; ++i)
     {
         const std::string arg = argv[i];
@@ -64,9 +69,13 @@ int main(int argc, char** argv)
         return Usage();
     }
     std::error_code error;
-    if (!request.engineDir.empty() && !std::filesystem::exists(std::filesystem::path(request.engineDir) / "cmake" / "AtomProject.cmake", error))
+    // The engine's source, or (v0.0.21, M136) a prebuilt SDK: the project's
+    // CMakeLists.txt takes either.
+    const std::filesystem::path engine(request.engineDir);
+    if (!request.engineDir.empty() && !std::filesystem::exists(engine / "cmake" / "AtomProject.cmake", error) &&
+        !std::filesystem::exists(engine / "lib" / "cmake" / "AtomEngine" / "AtomEngineConfig.cmake", error))
     {
-        std::cerr << "refused: --engine \"" << request.engineDir << "\" is not an AtomEngine folder\n";
+        std::cerr << "refused: --engine \"" << request.engineDir << "\" is neither AtomEngine's source nor an AtomEngine SDK\n";
         return 1;
     }
     const AtomProject::CreateResult result = AtomProject::CreateProject(request);

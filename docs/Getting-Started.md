@@ -194,11 +194,30 @@ markers, external models) is [Authoring.md](Authoring.md).
 - **Understand the engine**: `docs/Architecture.md` for the layers and
   decisions; `docs/AtomEngine-Tech-Manual.md` for how each system works.
 
-## 7. Your own game, in a folder of its own (v0.0.19-v0.0.20)
+## 7. Your own game, in a folder of its own (v0.0.19-v0.0.21)
 
 A game doesn't live inside the engine: it is a folder anywhere - its own
-repository if you like - with its own CMake build that adds the engine
-below it. Make one with Atom Workspace or from the command line.
+repository if you like - with its own CMake build that uses the engine:
+a **binary SDK** (prebuilt, found with `find_package`; only your code
+compiles) or the engine's **source** (compiled below the game, once per
+build folder). Make one with Atom Workspace or from the command line.
+
+**With the binary SDK** (v0.0.21; `AtomSDK-v<version>-win64.zip`, made by
+`Tools/Dist/sdk.ps1 -Binary`): extract it anywhere, then
+
+```powershell
+<sdk>\bin\AtomProjectTool.exe create --in <folder> --name MyGame
+```
+
+The project's `CMakeUserPresets.json` names that SDK; HelloAtom's sources
+are in `<sdk>\samples\HelloAtom\`. Follow **Make it run** below - the
+build takes seconds, and needs MSVC and CMake but no shader compiler. Any
+other CMake project can use it too: `find_package(AtomEngine CONFIG)` with
+the SDK on `CMAKE_PREFIX_PATH`, then link `Atom::Engine` and
+`Atom::Framework` and use the engine's static runtime (`${ATOM_MSVC_RUNTIME}`
+on your targets; `atom_add_project` sets it for you).
+
+**With the engine's source**, build the workspace and the tool first:
 
 ```powershell
 cmake --build build --config Debug --target AtomWorkspace AtomProjectTool
@@ -214,8 +233,9 @@ It makes `<folder>/MyGame/`:
 ```
 MyGame.atomproject.json   what the project is: name, engine version, source and assets folders,
                           its executable, a startup level - all relative, never a machine's path
-CMakeLists.txt            its own build: project(MyGame), the engine added below it,
-                          atom_add_project() - an executable only once Source/Main.cpp exists
+CMakeLists.txt            its own build: project(MyGame), the engine (an SDK found as a package,
+                          or the source added below it), atom_add_project() - an executable
+                          only once Source/Main.cpp exists
 CMakePresets.json         "default" (the engine from ATOM_ENGINE_DIR) and its hidden base
 CMakeUserPresets.json     "atom": this machine's engine - not committed (.gitignore)
 .gitignore                build/ and CMakeUserPresets.json
@@ -241,7 +261,8 @@ so. Make it HelloAtom:
    `CMakeLists.txt` - `atom_add_project(CONTENT First Kit)`.
 
 Then Build: the first time it configures the project through its preset
-(the engine compiles inside it - minutes, once), then builds; Run starts
+(from source, the engine compiles inside it - minutes, once; from an SDK,
+nothing of the engine compiles), then builds; Run starts
 it, its output in the Console. Without the workspace:
 
 ```powershell
@@ -252,8 +273,8 @@ build\bin\Debug\MyGame\MyGame.exe
 ```
 
 Validate checks its levels; a problem's `Source:` line opens the file with
-a double-click. The same steps, run from the source SDK's zip, are the
-release's end-to-end test (`Tools/Dist/test-sdk.ps1`).
+a double-click. The same steps, run from each SDK's zip, are the
+release's end-to-end tests (`Tools/Dist/test-sdk.ps1`, and `-Binary`).
 
 **Look at it.** Pick a level in the toolbar: the Scene shows it without
 running your code. The right mouse button and WASD fly; the Preview panel

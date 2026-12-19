@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.26) # M56: copy_directory_if_different
 
 project(
     AtomEngine
-    VERSION 0.0.20
+    VERSION 0.0.21
     LANGUAGES CXX
 )
 
@@ -81,7 +81,28 @@ if(MSVC)
     string(APPEND CMAKE_SHARED_LINKER_FLAGS_RELEASE " /DEBUG /OPT:REF /OPT:ICF")
 endif()
 
+# v0.0.21 (M135): the engine installed as a CMake package - headers, static
+# libraries and AtomEngineConfig.cmake, so a game finds it with
+# find_package(AtomEngine CONFIG) (cmake/AtomInstall.cmake). Off for
+# development and the game packages; the binary SDK's build turns it on.
+option(ATOM_INSTALL_SDK "Install the engine as a CMake package (find_package(AtomEngine))" OFF)
+
 # third party libraries
+# Their option() calls honour the variables set here (CMP0077): GLM's
+# CMake predates the policy and would clear them.
+set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+# GLM header-only (M135): its compiled library holds nothing the engine
+# needs, and a static library in a package is tied to one C++ runtime.
+set(GLM_BUILD_LIBRARY OFF)
+# The dependencies' own install rules come with the package: the exported
+# engine names their targets (SDL3::, glm::, nlohmann_json::), and a game
+# finds them through their own config files.
+if(ATOM_INSTALL_SDK)
+    set(SDL_INSTALL ON)
+    set(SDL_TEST_LIBRARY OFF)
+    set(GLM_BUILD_INSTALL ON)
+    set(JSON_Install ON)
+endif()
 add_subdirectory(external/SDL)
 add_subdirectory(external/glm)
 add_subdirectory(external/json)
@@ -116,7 +137,7 @@ if(ATOM_TRACE AND ATOM_DISTRIBUTION)
     message(FATAL_ERROR "ATOM_TRACE is for development builds; a distribution build carries no developer tools (ADR-008)")
 endif()
 add_library(AtomProfile INTERFACE)
-target_include_directories(AtomProfile INTERFACE ${ATOM_ENGINE_ROOT}/Engine)
+target_include_directories(AtomProfile INTERFACE $<BUILD_INTERFACE:${ATOM_ENGINE_ROOT}/Engine> $<INSTALL_INTERFACE:include/atom/Engine>)
 target_compile_definitions(AtomProfile INTERFACE ATOM_PROFILE_TRACE=$<BOOL:${ATOM_TRACE}>)
 
 # The CPU tests (M105): each owner - engine, framework, content, each app -
@@ -202,4 +223,8 @@ endif()
 
 if(WIN32 AND ATOM_BUILD_PRESENTATION_PROBE)
     add_subdirectory(Tools/PresentationProbe)
+endif()
+
+if(ATOM_INSTALL_SDK) # declared with the third-party libraries, above
+    include(cmake/AtomInstall.cmake) # M135: find_package(AtomEngine)
 endif()

@@ -13,6 +13,8 @@ target_sources(
         Project/ProjectDescriptor.h
         Project/ProjectDiscovery.cpp
         Project/ProjectDiscovery.h
+        Project/InstalledSdk.cpp # v0.0.21 (M137): the binary SDK a tool runs from
+        Project/InstalledSdk.h
 )
 
 target_include_directories(
