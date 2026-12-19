@@ -20,15 +20,14 @@ A small C++20 game engine built step by step as a learning and portfolio
 project, on **SDL3's GPU API (Direct3D 12)** - with a showcase that shows
 what it can do, two games made with it, and a sample to start your own.
 
-Current version: **0.0.20 "Source SDK"** - a game no longer lives inside
-the engine. It is a folder anywhere, its own repository, with its own
-CMake build that adds the engine below it; Atom Workspace and
-`AtomProjectTool` create it, and the workspace configures, builds and
-runs it there. The engine ships as a **source SDK** zip - the engine, its
-tools, the shared content, the dependencies and HelloAtom - tested by
-building a game from it outside the repository. (0.0.19 was Atom
-Workspace: the tools out of the games, into a program of their own;
-0.0.18 Demo Vertical.)
+Current version: **0.0.21 "Binary SDK"** - a game links a prebuilt
+engine. The engine installs as a CMake package (`find_package(AtomEngine)`,
+`Atom::Engine`, `Atom::Framework`) behind a checked public-header
+boundary, and ships as a **binary SDK** zip: headers, Debug and Release
+libraries, compiled shaders, the shared content and two tools. A game
+made from it builds in seconds instead of compiling the engine, and CI
+builds one on every pull request. (0.0.20 was Source SDK: games outside
+the engine's repository, with their own build; 0.0.19 Atom Workspace.)
 See [CHANGELOG.md](CHANGELOG.md) · [Features](docs/Features.md) ·
 [Architecture](docs/Architecture.md) · [Getting started](docs/Getting-Started.md).
 Play DRIFT on Itch.io: [drift-atomengine](https://fgdoliveira.itch.io/drift-atomengine)
@@ -200,15 +199,17 @@ keeps every panel inside the window. `AtomWorkspace --project <descriptor>
 A game is a folder of its own, anywhere. Create it in the workspace
 (File > Create Project) or with
 `AtomProjectTool create --in <folder> --name MyGame`: its descriptor, the
-standard folders, and its own build - a `CMakeLists.txt` that adds the
-engine below it and makes the game with `atom_add_project`, presets, and a
-`.gitignore`. This machine's engine is named only in the untracked
+standard folders, and its own build - a `CMakeLists.txt` that uses the
+engine and makes the game with `atom_add_project`, presets, and a
+`.gitignore`. The engine is a binary SDK (found with `find_package`) or
+its source (compiled below the game) - whichever `ATOM_ENGINE_DIR` names.
+This machine's engine is named only in the untracked
 `CMakeUserPresets.json`, so the folder can be its own repository:
 
 ```sh
 cd MyGame
-cmake --preset atom                   # or: -DATOM_ENGINE_DIR=<engine>
-cmake --build build --config Debug    # the engine compiles inside it, once
+cmake --preset atom                   # or: -DATOM_ENGINE_DIR=<SDK or engine source>
+cmake --build build --config Debug    # with an SDK, only the game compiles
 ```
 
 `Apps/Samples/HelloAtom` is a complete app in about 150 lines: a window, a
@@ -227,6 +228,25 @@ Tools/Dist/test-sdk.ps1` uses it as a stranger would: extracted outside
 the repository, its own `AtomProjectTool` makes a game in another folder,
 which becomes HelloAtom, builds in Debug and Release, and passes HelloAtom's
 scenario.
+
+**The binary SDK** (v0.0.21). `pwsh Tools/Dist/sdk.ps1 -Binary` makes
+`Dist/AtomSDK-v<version>-win64.zip` (about 36 MB): the engine and
+framework's public headers and static libraries (Debug and Release),
+the compiled shaders, `Content/`, SDL3, GLM and nlohmann/json with their
+CMake config files, `AtomProjectTool` and `AtomLevelCheck`, HelloAtom's
+sources, the docs and every licence. A game uses it with
+`find_package(AtomEngine CONFIG)` and links `Atom::Engine` and
+`Atom::Framework` - or through `atom_add_project`, as above. It needs MSVC
+and the engine's static C++ runtime (/MT), which `atom_add_project` sets;
+no shader compiler. `verify-sdk.ps1 -Binary` checks it holds what a game
+needs, no private headers or sources, and no file that records the build
+machine's user folder; `test-sdk.ps1 -Binary` builds HelloAtom from it in
+Debug and Release (about 75 s, against about 16 minutes from source).
+Atom Workspace stays in the source SDK: it runs from a source tree.
+
+Building the package yourself: configure with `-DATOM_INSTALL_SDK=ON`
+(shaders on), build each configuration, and `cmake --install build
+--config <config> --prefix <folder>`.
 
 ## Building
 
@@ -266,6 +286,7 @@ Build options (CMake `-D`):
 | `ATOM_BUILD_SHADERS` | `ATOM_BUILD_GAME` | the engine's shaders alone - what a game built on the engine needs (`dxc`) |
 | `ATOM_EXAMPLE_APPS` | ON\* | the bundled apps (Showcase, the demo, DRIFT, HelloAtom, ATOM ARENA) |
 | `ATOM_BUILD_TOOLS` / `ATOM_BUILD_WORKSPACE` | ON\* | `AtomLevelCheck` and `AtomProjectTool` / Atom Workspace |
+| `ATOM_INSTALL_SDK` | OFF | install rules: the engine as a CMake package (`find_package(AtomEngine)`), the binary SDK's build; needs the shaders |
 | `ATOM_DISTRIBUTION` | OFF | the game as players get it: a windowed program, no console (development builds keep theirs) |
 | `ATOM_TRACE` | OFF | records the CPU profiling zones with the built-in tracer when `ATOM_TRACE=<prefix>` is set (development builds only) |
 | `ATOM_BUILD_PRESENTATION_PROBE` | OFF | presentation diagnostics: `PresentationProbe` (SDL or raw D3D12, window moves) and `SwapchainMatrix` (every swapchain kind on every adapter) |
@@ -510,9 +531,14 @@ its preset, and the engine with the bundled apps off;
 `SDK.consumer_builds` builds and runs a game whose CMake adds the engine
 below it, in Debug and Release (it fails on a C++ runtime, standard or
 define that doesn't reach the game) - CI runs it on every pull request,
-its `SDK consumer` job; `SDK.read_project` checks `atom_add_project`'s
-descriptor rules. These configure tests carry the `configure` label (the
-full check), apart from `SDK.read_project` (`cpu`).
+its `SDK consumer` job; `SDK.consumer_package` (v0.0.21) builds and
+installs the engine as a package, then the same game against it with
+`find_package` (CI: `SDK package consumer`); `SDK.read_project` checks
+`atom_add_project`'s descriptor rules. These configure tests carry the
+`configure` label (the full check), apart from `SDK.read_project` (`cpu`).
+`Unit.sdk` (`cpu`) checks the public-header boundary: every public header
+of the engine and the framework compiles on its own and includes no
+private one.
 
 Every scenario also checks, on each level change, that the new level is
 first drawn from its spawn. The asset build has its own check: it refuses

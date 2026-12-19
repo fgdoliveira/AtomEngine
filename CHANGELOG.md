@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.0.21 — Binary SDK
+
+A game links a prebuilt engine. The engine's public headers are declared
+and checked, the engine installs as a CMake package that a game finds
+with `find_package(AtomEngine)`, and it ships as a binary SDK zip beside
+the source one. HelloAtom built from it in Debug and Release takes about
+75 s, against about 16 minutes from source; CI builds a game against the
+package on every pull request.
+
+### Added
+- **The public-header boundary.** AtomEngine's and AtomFramework's public
+  headers are a CMake `FILE_SET HEADERS`: what code outside them includes,
+  and what those headers include (80 of 83). `Unit.sdk` compiles each on
+  its own, and the configure stops if one includes a private header.
+- **The engine as a CMake package** (`-DATOM_INSTALL_SDK=ON`, then
+  `cmake --install` per configuration): public headers, the static
+  libraries (Debug ones end in `d`, so both share a folder),
+  `AtomEngineConfig.cmake` with a version file (same minor version only)
+  and a targets file per configuration, `atom_add_project`, the compiled
+  shaders and `Content/`; SDL3, GLM and nlohmann/json through their own
+  install rules. `find_package(AtomEngine CONFIG)` gives `Atom::Engine`
+  and `Atom::Framework` and the engine's C++ runtime
+  (`ATOM_MSVC_RUNTIME`); a project-wide other runtime is refused.
+- **The binary SDK:** `pwsh Tools/Dist/sdk.ps1 -Binary` makes
+  `Dist/AtomSDK-v<version>-win64.zip` (about 36 MB): the package,
+  `AtomProjectTool` and `AtomLevelCheck`, HelloAtom's sources, the docs
+  and the licences. It is built from a drive letter mapped to the
+  repository, so no file records the build machine's folders;
+  `verify-sdk.ps1 -Binary` checks that, its contents and that a project
+  finds it; `test-sdk.ps1 -Binary` builds HelloAtom from it.
+- **Tests:** `Unit.sdk`, `SDK.consumer_package` (the engine installed,
+  then a game against it with `find_package`) and its CI job
+  `SDK package consumer`.
+
+### Changed
+- **New projects take either engine:** their `CMakeLists.txt` finds an
+  SDK as a package when `ATOM_ENGINE_DIR` names one, and adds the source
+  below it otherwise. `AtomProjectTool --engine` accepts both; installed
+  in an SDK, it and `AtomLevelCheck` default to that SDK.
+- `Atom::Engine` and `Atom::Framework` name the libraries in the engine's
+  own tree too; `atom_add_project` links them.
+- AtomFramework's JSON dependency is PUBLIC: a public header
+  (`Level/JsonText.h`) includes it.
+- GLM is header-only (its compiled library held nothing the engine uses).
+- `check.ps1 -Level changed`: a changed file that matches no rule gets
+  the fallback instead of stopping the run.
+
 ## 0.0.20 — Source SDK
 
 A game no longer lives inside the engine. It is a folder anywhere - its

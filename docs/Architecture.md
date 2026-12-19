@@ -139,13 +139,28 @@ AtomAuthoring.
   `dxc`), `ATOM_BUILD_SHADERS` (the shaders alone; follows the game),
   `ATOM_BUILD_TESTS`, `ATOM_EXAMPLE_APPS`, `ATOM_BUILD_TOOLS`,
   `ATOM_BUILD_WORKSPACE` (these four on only when the engine is the top
-  level), `ATOM_BUILD_PRESENTATION_PROBE`. CI builds with the game off,
+  level), `ATOM_BUILD_PRESENTATION_PROBE`, `ATOM_INSTALL_SDK` (v0.0.21: the
+  package's install rules; needs the shaders). CI builds with the game off,
   the unit tests and HelloAtom (§11).
 - **The source SDK** (v0.0.20): `Tools/Dist/sdk.ps1` stages what git
   tracks of the engine, its tools, `Content/`, the dependencies (pruned)
   and HelloAtom into `Dist/AtomSDK-v<version>-src.zip`; `verify-sdk.ps1`
   checks it, `test-sdk.ps1` builds a game from it outside the repository
   (§9).
+- **The public headers and the package** (v0.0.21, ADR-015): AtomEngine's
+  and AtomFramework's public headers are a `FILE_SET HEADERS` - what code
+  outside them includes, and what those headers include (80 of 83; the
+  renderer's `Shader.h`, `GpuResources.h` and the framework's
+  `LiveEffects.h` are private). `Unit.sdk` compiles each alone and fails
+  the configure if one includes a private header. With `ATOM_INSTALL_SDK`
+  the engine installs as a CMake package: `find_package(AtomEngine CONFIG)`
+  gives `Atom::Engine` and `Atom::Framework` (the same aliases exist in
+  this tree), `atom_add_project`, and the variables a project's build
+  reads (`ATOM_SHADER_OUTPUT_DIR`, `ATOM_CONTENT_DIR`,
+  `ATOM_MSVC_RUNTIME`); SDL3, GLM (header-only) and nlohmann/json install
+  through their own rules. A new project's `CMakeLists.txt` takes either:
+  a package where `ATOM_ENGINE_DIR` names one, the source below it
+  otherwise. `sdk.ps1 -Binary` ships it as `AtomSDK-v<version>-win64.zip`.
 
 ## 2. Application, engine and app: the real layering
 
@@ -513,8 +528,9 @@ package that says "on".
 |---|---|---|
 | CPU tests (`ctest -L cpu`), one target per owner: `Unit.<owner>`, `Content.<owner>` | locally and in **CI** on pull requests and pushes to master | logic, parsing, shipped-content errors; a clean clone that doesn't build |
 | In-game scenarios (`ctest -L scenario`), each app's own: `Scenario.<owner>.<name>`; `-L smoke` one short run per app, and the workspace's self-test | locally (needs a GPU) | gameplay, rendering, transitions, leaks of voices and GPU resources; the workspace's tools end to end |
-| Configure tests (`-L configure`): `Project.empty_configures`, `SDK.consumer_builds` | locally, the full check; `SDK.consumer_builds` also in CI (job `sdk-consumer`, the script run directly) | a fresh project configures on its own through its preset and builds nothing yet; the engine and workspace configure with the bundled apps off; a game whose CMake adds the engine below it compiles, links (one C++ runtime) and runs, in Debug and Release |
-| The source SDK: `sdk.ps1` (with `verify-sdk.ps1`), `test-sdk.ps1` | locally, at a release | the archive holds what a build needs and nothing development-only; a game built from it, outside the repository, in Debug and Release |
+| The public headers: `Unit.sdk` (`cpu`) | locally and in **CI** | a public header that includes a private one (at configure) or doesn't compile on its own |
+| Configure tests (`-L configure`): `Project.empty_configures`, `SDK.consumer_builds`, `SDK.consumer_package` | locally, the full check; both consumer tests also in CI (jobs `sdk-consumer`, `sdk-package-consumer`, the script run directly) | a fresh project configures on its own through its preset and builds nothing yet; the engine and workspace configure with the bundled apps off; a game whose CMake adds the engine below it - or finds it installed as a package - compiles, links (one C++ runtime) and runs, in Debug and Release |
+| The SDKs: `sdk.ps1 [-Binary]` (with `verify-sdk.ps1 [-Binary]`), `test-sdk.ps1 [-Binary]` | locally, at a release | the archive holds what a build needs and nothing development-only (the binary one: no private headers or sources, no file recording the build machine's user folder); a game built from it, outside the repository, in Debug and Release |
 
 `check.ps1 -Level changed` (v0.0.16) maps each changed file to owners
 (`Tools/Dev/changed.psd1`) and builds and runs only theirs: an app's
@@ -768,7 +784,44 @@ header boundary and Debug/Release binaries first - premature for an
 engine whose headers still change every version). **Revisit when** the
 public API settles: then `find_package(AtomEngine CONFIG)` with exported
 targets (SDK 2) and an installed, prebuilt package with its ABI policy
-(SDK 3), the source path kept for engine development.
+(SDK 3), the source path kept for engine development. (Done in v0.0.21:
+ADR-015.)
+
+### ADR-015 — The engine ships prebuilt: a public-header boundary and a CMake package
+**Context (v0.0.21):** after ADR-014 a game lived in its own repository,
+but its first build compiled the engine and SDL inside it - about 16
+minutes for Debug and Release - and it could include any header the
+engine had, internal or not. **Decision:** the public headers are
+declared (`FILE_SET HEADERS`: what code outside the library includes, and
+their own includes) and checked (`Unit.sdk`); the engine installs as a
+CMake package (`ATOM_INSTALL_SDK`: `find_package(AtomEngine CONFIG)`,
+`Atom::Engine`/`Atom::Framework`, `atom_add_project`, compiled shaders,
+`Content/`), and ships as a binary SDK zip beside the source one. Debug
+and Release share one prefix (the engine's Debug libraries end in `d`;
+one targets file per configuration). A project's `CMakeLists.txt` takes
+an SDK or the source, by what `ATOM_ENGINE_DIR` names. **Compatibility
+policy:** MSVC only, the static C++ runtime only (/MT, /MTd; the config
+sets `ATOM_MSVC_RUNTIME` and refuses a project-wide other one - a
+mismatch is LNK2038); same minor version only (`SameMinorVersion`: 0.x
+may break between minors); no ABI promise across compiler versions.
+`SDL3.dll` is one per prefix (Release's: a C interface, so Debug games
+link it too). **Evidence:** HelloAtom built from the binary zip in Debug
+and Release in 75 s, against 971 s from the source zip; a consumer built
+against a freshly installed package in CI (`sdk-package-consumer`); a
+mismatched runtime fails with LNK2038 and a request for 0.1 is refused;
+`Unit.sdk` caught a private include and a public header needing JSON
+(made a PUBLIC dependency). **Cost:** a ~36 MB zip (the static libraries
+dominate); the package is built from a drive letter mapped to the
+repository (`subst`), because binaries otherwise record the build
+machine's folders (`verify-sdk.ps1 -Binary` scans every file for the user
+folder); Atom Workspace isn't in it - it works from a source and build
+tree. **Rejected:** moving headers into an `include/` tree (churn for the
+same boundary a file set declares); shared libraries (a C++ interface
+across a DLL needs an export macro on every class and the same runtime
+anyway); keeping GLM's compiled library (nothing in it is used, and it
+would tie the package to one runtime). **Revisit when** a second
+compiler or a game that needs the dynamic runtime appears, or when the
+workspace should come with the binary SDK.
 
 ## 13. When to add what
 
